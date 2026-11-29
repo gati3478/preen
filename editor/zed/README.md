@@ -72,6 +72,7 @@ and the agent's fallback default model.
 - **The fonts the settings name**: Fira Code for the editor; FiraCode Nerd
   Font Mono for the editor's fallback, the terminal, the agent panel and code
   in the Markdown preview; FiraCode Nerd Font for the Markdown preview's text
+  and Mermaid diagrams' labels
   (`brew install --cask font-fira-code font-fira-code-nerd-font`). Zed's own
   default is `.ZedMono`; the run does not look for these.
 - **lazygit**, which alt-g's task runs.
@@ -92,13 +93,13 @@ The installer names Zed and lazygit, found or not, and runs neither.
 The plan, writing nothing:
 
 ```sh
-curl -fsSL https://raw.githubusercontent.com/gati3478/preen/v3.1.0/editor/zed/install.sh | bash -s -- --dry-run
+curl -fsSL https://raw.githubusercontent.com/gati3478/preen/v3.2.0/editor/zed/install.sh | bash -s -- --dry-run
 ```
 
 To install:
 
 ```sh
-curl -fsSL https://raw.githubusercontent.com/gati3478/preen/v3.1.0/editor/zed/install.sh | bash
+curl -fsSL https://raw.githubusercontent.com/gati3478/preen/v3.2.0/editor/zed/install.sh | bash
 ```
 
 Or from a clone, `./editor/zed/install.sh`. It asks nothing. The plan for an
@@ -204,7 +205,8 @@ The rest are quieter — `buffer_font_fallbacks`, `use_smartcase_search`,
 `colorize_brackets`, `redact_private_values`, `auto_signature_help`,
 `tab_size` and the per-language blocks, `tabs`, `status_bar`,
 `preview_tabs`, `project_panel.git_status_indicator`, `gutter`,
-`indent_guides`, `git.inline_blame`, `markdown_preview`, the terminal's and
+`indent_guides`, `git.inline_blame`, `markdown_preview`,
+`mermaid_font_family`, the terminal's and
 the agent's fonts, `terminal.line_height`,
 `agent.play_sound_when_agent_done`, `calls.mute_on_join` and the `lsp`
 blocks — and each is set back the same way, by its key in your

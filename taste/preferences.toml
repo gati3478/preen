@@ -358,6 +358,13 @@ target = "tmux"
 key = "clock-mode-style"
 want = "12"
 
+# Zed's git dates (1.29): "locale" formats them with the platform's clock, a
+# row in the machine's half; "iso" or a strftime format replaces it.
+[pref.clock_12h.targets.zed_git_dates]
+target = "zed"
+key = "git.date_format"
+want = "locale"
+
 # ── Typeface ───────────────────────────────────────────────────────────────────
 
 [pref.nerd_font_where_glyphs_render]
@@ -407,6 +414,13 @@ want_any_contain = "FiraCodeNFM-Bold"
 target = "zed"
 key = "terminal.font_family"
 want = "FiraCode Nerd Font Mono"
+
+# Mermaid labels are prose, not a grid: the Markdown preview's text face, not
+# Mono. Unset, they fall back to the UI font.
+[pref.nerd_font_where_glyphs_render.targets.zed_mermaid]
+target = "zed"
+key = "mermaid_font_family"
+want = "FiraCode Nerd Font"
 
 [pref.nerd_font_where_glyphs_render.targets.sublime_terminus]
 key = "view_settings.font_face"
@@ -2070,6 +2084,16 @@ target = "kitty_tabs"
 key = "marks"
 accumulate = true
 want_any_contain = " 3 \uf110 build "
+
+[pref.pane_reach]
+value = "a program in a tmux pane reaches the terminal as it would in a bare kitty window"
+why = "tmux passes a pane's sequences to kitty only where a line lets it. Progress (OSC 9;4) passes from tmux 3.7, to a client whose terminal-features name progressbar, which tmux does not give kitty by itself; kitty then draws it as the bar in the window and the Dock icon's progress."
+
+# OSC 9;4 progress, forwarded to a client in kitty.
+[pref.pane_reach.targets.tmux]
+key = "terminal-features"
+accumulate = true
+want_any = "xterm-kitty:progressbar"
 
 [pref.command_finish_signal]
 value = "a long command that ends out of sight marks its tab"

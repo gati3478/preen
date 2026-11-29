@@ -25,6 +25,7 @@
     "font_family": "FiraCode Nerd Font",
     "code_font_family": "FiraCode Nerd Font Mono"
   },
+  "mermaid_font_family": "FiraCode Nerd Font",
 
   // ── caret: underscore everywhere (kitty is `cursor_shape underline`) ──
   "cursor_shape": "underline",
@@ -166,7 +167,10 @@
   ],
 
   // ── git ──
+  // date_format "locale" is Zed's default, stated: git dates follow the
+  // system clock, 12-hour where it is set so; "iso" or a strftime would not.
   "git": {
+    "date_format": "locale",
     "inline_blame": { "enabled": true, "delay_ms": 600 }
   },
 

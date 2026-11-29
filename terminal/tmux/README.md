@@ -6,17 +6,18 @@ selects, resizes, scrolls and copies; copy mode takes vi keys, and `y` copies
 to the clipboard through `pbcopy`; windows and panes count from 1, and the
 windows renumber when one closes; the history holds 200,000 lines; tmux is
 told the terminal has true colour and undercurl, and lets kitty's graphics
-through. The status bar is Gruvbox Dark Hard, its colours written into
-`tmux.conf` literally, and a client under 60 columns wide — a phone — sees
-only the windows on it. Where [tpm](https://github.com/tmux-plugins/tpm) is
-installed, tmux-resurrect and tmux-continuum are set to save the sessions
-every ten minutes and restore them when tmux starts. The saves are files on
-disk, and they hold what every pane shows, its scrollback included;
-[Leaving](#leaving) says where. tmux-thumbs copies a URL, path or hash on
-screen by its hint letters, C-Space then Space, through `pbcopy` and to the
-terminal tmux runs in, as a clipboard write. Take it alone: the installer
-fetches the installer library the pieces share from this repository, and
-nothing it installs points back here.
+and a program's progress reports through. The status bar is Gruvbox Dark
+Hard, its colours written into `tmux.conf` literally, and a client under 60
+columns wide — a phone — sees only the windows on it. Where
+[tpm](https://github.com/tmux-plugins/tpm) is installed, tmux-resurrect and
+tmux-continuum are set to save the sessions every ten minutes and restore
+them when tmux starts. The saves are files on disk, and they hold what
+every pane shows, its scrollback included; [Leaving](#leaving) says where.
+tmux-thumbs copies a URL, path or hash on screen by its hint letters,
+C-Space then Space, through `pbcopy` and to the terminal tmux runs in, as a
+clipboard write. Take it alone: the installer fetches the installer library
+the pieces share from this repository, and nothing it installs points back
+here.
 
 ## What it takes over
 
@@ -58,9 +59,10 @@ it and wins.
   the installer says so and installs anyway; the file is read when a tmux
   server starts. Without tmux the run cannot ask tmux to parse your file, and
   checks only that its last line does not end in a backslash. tmux before
-  3.8 has no `theme`, and before 3.6 no copy-mode scrollbar; it skips those
-  lines without a word. 3.6 to 3.7c draw the scrollbar beside the text,
-  narrowing the pane while in copy mode.
+  3.8 has no `theme`, before 3.7 passes no progress report on, and before
+  3.6 has no copy-mode scrollbar; it skips those lines without a word. 3.6
+  to 3.7c draw the scrollbar beside the text, narrowing the pane while in
+  copy mode.
 
 **Optional**
 
@@ -90,13 +92,13 @@ The installer names each it did not find.
 The plan, writing nothing:
 
 ```sh
-curl -fsSL https://raw.githubusercontent.com/gati3478/preen/v3.1.0/terminal/tmux/install.sh | bash -s -- --dry-run
+curl -fsSL https://raw.githubusercontent.com/gati3478/preen/v3.2.0/terminal/tmux/install.sh | bash -s -- --dry-run
 ```
 
 To install:
 
 ```sh
-curl -fsSL https://raw.githubusercontent.com/gati3478/preen/v3.1.0/terminal/tmux/install.sh | bash
+curl -fsSL https://raw.githubusercontent.com/gati3478/preen/v3.2.0/terminal/tmux/install.sh | bash
 ```
 
 Or from a clone, `./terminal/tmux/install.sh`. It asks nothing. The plan for

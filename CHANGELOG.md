@@ -5,6 +5,24 @@ from it. A major release moves where or how a file lands, or drops a flag; a
 minor one adds a piece, a row, a flag or a check; a patch changes values,
 fixes and docs.
 
+## v3.2.0
+
+A program in a tmux pane reports its progress to kitty as it would in a
+bare kitty window. `terminal/tmux/tmux.conf` adds `xterm-kitty:progressbar`
+to `terminal-features`, a feature tmux does not detect in kitty, so tmux
+3.7 and later pass a pane's OSC 9;4 report on: kitty draws it as the bar in
+the window and, on macOS, the Dock icon's progress. Older tmux ignores the line. A running server takes it at
+C-Space r, but a client takes its features as it attaches: one already
+attached gets it at its next attach. `pane_reach` in
+`taste/preferences.toml` asserts it, and the tmux page says so.
+
+`editor/zed/settings.json` states `git.date_format` at `locale`, Zed's
+default, so its git dates keep the system's clock, 12-hour where it is set
+so (`clock_12h`). Mermaid diagrams in the Markdown preview label in the
+preview's text face, FiraCode Nerd Font, where they took the UI font:
+`mermaid_font_family`, asserted under `nerd_font_where_glyphs_render`, and
+named on the Zed page. Zed reads both as the file changes.
+
 ## v3.1.0
 
 An audit of the kitty piece, chiefly the tab bar's drawer,
