@@ -5,6 +5,84 @@ from it. A major release moves where or how a file lands, or drops a flag; a
 minor one adds a piece, a row, a flag or a check; a patch changes values,
 fixes and docs.
 
+## v3.1.0
+
+An audit of the kitty piece, chiefly the tab bar's drawer,
+`terminal/kitty/tab_bar.py`.
+
+A shell at its prompt four names deep, which kitty's zsh integration titles
+`…/` and the path's last three, now shows its directory's name, or `❯`
+under a label, where it showed the shortened path. Text is measured by
+drawing it on kitty's own screen, as the bar draws it: a flag or a skin
+tone no longer leaves its row two cells short, nor does a title or name
+that opens with a skin tone or a dakuten, or a cell kitty widens for a
+variation selector or a Thai vowel leave a row a cell out or hide a
+strip's active tab; an accent is drawn; and a control character in a
+title no longer scrolls a strip away. A long title is measured only as far
+as the bar shows it, and not again until it changes.
+
+The strip is planned whole once a redraw, so what kitty measures is what
+is drawn. The columns the active tab leaves go back to the inactive tabs,
+evenly, then to a bell or a status that had no cell, then to titles, and
+none is left idle while a tab could use it. An inactive title keeps five
+cells where the strip has them, its group's label giving way first; marks
+stand without a title; and a tab with no cell for its status says it by
+its index's colour, a status beside the bell included. The bell is as wide
+as `bell_on_tab` draws it, and with none set a tab that rang has no blank
+cell. Beside kitty's own tab the strip keeps to the columns that tab
+leaves, so kitty no longer draws its ellipsis over the plus, and the tab a
+dragged window is over is drawn active. Where the tabs at their fewest do
+not fit, the strip is those that do before kitty's ellipsis, where a tab
+drawn past the edge read as another's number.
+
+Neighbouring groups no longer share a hue: a directory takes the next of
+the three where the group beside it has its own. A finished program's
+glyph is `#ebdbb2`, further from a working one's. With a row a tab and
+none over, the card gives up its top edge and two more tabs fit; in a
+window under six columns, where kitty's bar is the whole window, it is
+drawn bare. An account with no `organization_name` has no dot, where it had
+purple. A tab's account is asked once in five seconds, as whether it is
+behind ssh is, so a launcher that execs into `claude` shows its dot at a
+redraw a few seconds later.
+
+A shell's report the drawer cannot read, holding a byte that is not UTF-8
+or a URL Python cannot parse, counts as no report, and such a name read
+from a process on Linux takes its colour by its bytes. Where the drawer
+fails all the same, kitty draws each tab it failed on in its own style, and
+no tab is drawn from an earlier redraw.
+
+`terminal/kitty/kitty.conf` maps cmd+shift+b to `clear_bell_indicators`,
+which clears every tab's bell. A clicked `path:line` opens in the directory
+the shell last reported (`--cwd=last_reported` in
+`terminal/kitty/open-actions.conf`), not the newest foreground process's,
+and a path holding `+` or `@` is a link whole: `src/routes/+page.svelte:12`,
+`node_modules/@sveltejs/kit/index.js:10:5`, and `@sveltejs/kit/index.js:10:5`
+at a word's start. A diff's `+` or `-` before a path is no part of it. The
+Kotlin compiler's `e: file:///…/Foo.kt:12:5` opens at its line.
+
+`terminal/kitty/install.sh` refuses, changing nothing, where kitty reads, or
+would read, a config other than `~/.config/kitty`'s: `KITTY_CONFIG_DIRECTORY`
+naming another directory or a relative one, a relative `XDG_CONFIG_HOME` or
+a `kitty.conf` found under one, or, where `~/.config/kitty` holds none, under
+`~/Library/Preferences` on macOS or an `XDG_CONFIG_DIRS` entry, each path
+read as kitty reads it. Its last line asks for two reloads, since a kitty
+that drew the earlier tab bar draws it through the first.
+
+A download of any piece's `install.sh`, or of `macos/apply.sh`, cut short
+runs none of it.
+
+`taste/preferences.toml` asserts what the drawer draws and where a click
+lands, and its rows fail when kitty moves what the drawer leans on: each
+name of kitty's the drawer and `taste/kitty-tabs-probe.py` import, each
+attribute and option they use, and a fingerprint of each function of
+kitty's the probe copies. The probe lays a bar out as kitty 0.51.1 does and
+reads a window's foreground command and account from real processes. In
+`taste/pref-check.py`, a row wanting every entry to hold a text fails on no
+entries, and `--prove` holds a drawer's row proved only where it goes red
+on kitty's own drawer as well as on an emptied one. The README says what
+puts an account's dot on a tab, and which of the bar's colours a theme does
+not move.
+
 ## v3.0.3
 
 The cursor trail glides on a long jump: `terminal/kitty/kitty.conf` sets

@@ -1,4 +1,8 @@
 #!/usr/bin/env bash
+{ # The run is one command: bash reads to its closing brace, the script's
+# last line, before it runs any of it, so a download cut anywhere past this
+# line fails and runs nothing. Read from a pipe a line at a time, a script cut
+# before its last write left the run half done, and exit 0.
 usage() { cat <<'EOF'
 usage: ./gh/install.sh [--dry-run]
 
@@ -12,7 +16,7 @@ config.yml, gh first writes its own commented defaults. A key left blank here
 is not set, and hosts.yml is never written.
 
   from a clone:    ./gh/install.sh [flags]
-  from the mirror: curl -fsSL https://raw.githubusercontent.com/gati3478/preen/v3.0.3/gh/install.sh | bash
+  from the mirror: curl -fsSL https://raw.githubusercontent.com/gati3478/preen/v3.1.0/gh/install.sh | bash
 
 There is nothing to ask, so nothing is asked.
 
@@ -26,7 +30,8 @@ unset an XDG_CONFIG_HOME naming one other than ~/.config; a symlink at
 differs; any of them the run cannot write where it must; a config.yml or
 hosts.yml gh itself cannot read, in gh's words; a source file that is
 missing, empty, or not this config; and a value in it that is not plain
-words.
+words. Only a write the system then fails, to a file flagged immutable say,
+stops a run part way.
 
   --dry-run   print what the run would touch and stop, having written nothing
               — gh need not be installed yet
@@ -59,7 +64,7 @@ done
 # the mirror exactly as the config is — same trust, same mechanism — and
 # checked for its marker line before it is sourced.
 PIECE="gh"   # this piece's path under the mirror root
-PREEN_REF=v3.0.3   # this installer's release: the tag it fetches from, and the helper's marker
+PREEN_REF=v3.1.0   # this installer's release: the tag it fetches from, and the helper's marker
 # A slash ending an override would double the one joined after it, and leave
 # a root taken from it a level too deep.
 trim_slash() { printf '%s' "$1" | sed 's#/*$##'; }   # trim_slash <url> → it with any trailing slash dropped
@@ -288,3 +293,4 @@ done <<< "$DIFF"
 
 echo
 echo "Next: nothing to restart — gh reads config.yml on its next command, and gh config get <key> prints what it reads."
+}

@@ -92,13 +92,13 @@ The installer names each it did not find, and the release fzf and eza need.
 The plan, writing nothing:
 
 ```sh
-curl -fsSL https://raw.githubusercontent.com/gati3478/preen/v3.0.3/shell/install.sh | bash -s -- --dry-run
+curl -fsSL https://raw.githubusercontent.com/gati3478/preen/v3.1.0/shell/install.sh | bash -s -- --dry-run
 ```
 
 To install:
 
 ```sh
-curl -fsSL https://raw.githubusercontent.com/gati3478/preen/v3.0.3/shell/install.sh | bash
+curl -fsSL https://raw.githubusercontent.com/gati3478/preen/v3.1.0/shell/install.sh | bash
 ```
 
 Or from a clone, `./shell/install.sh`. It asks nothing. The plan for an
@@ -170,7 +170,8 @@ would land wherever it points, and so is a symlinked zshrc, zshenv or
 `~/.inputrc` without its line. So is a zsh file the appended line would join
 to its last command — a last line ending in a backslash, a last command
 ending in `&&`, `||` or a pipe, an open here-document — or one zsh cannot
-parse.
+parse. Only a write the system then fails, to a file flagged immutable say,
+stops a run part way.
 
 ## Updating
 

@@ -99,8 +99,8 @@ path = "~/.config/kitty/kitty.conf"
 
 # The tab bar's drawer, which kitty loads from its config directory under this
 # name alone. It is code, so its rows read what it DRAWS: `kittytabs` renders
-# it on a fixed set of tabs (bin/lib/kitty-tabs-probe.py names them) and a key
-# is one form's rows of text.
+# it on a fixed set of tabs in bars of several sizes, and a key is one bar's
+# rows, its text or its colours (bin/lib/kitty-tabs-probe.py names them all).
 [targets.kitty_tabs]
 format = "kittytabs"
 path = "~/.config/kitty/tab_bar.py"
@@ -1150,43 +1150,361 @@ want = "on"
 value = "a tab is named by where it is, not what it runs"
 why = "Index plus working directory: the index is what cmd+N jumps to, and the directory is the question actually asked when scanning a tab bar. The directory is the one the tab's shell last reported, where the command you started was started: a foreground process's directory, read by pid, can be a helper's."
 
-# kitty's half of the name is drawn, so it is read off a rendered bar: the
-# index and the directory's last component on a card's top edge, and the home
-# directory as `~`. The probe's first tab runs a helper elsewhere, so `alpha`
-# is the shell's report winning; its third is behind ssh and its fourth has
-# reported nothing, so each is named by its oldest process.
+# kitty's half of the name is drawn, so it is read off a rendered bar: a
+# run's label names its directory by the last component, and a tab whose
+# title is only its own path is named by its directory, the home as `~`,
+# unless a label above it already says so (tab_primary_line). The
+# probe's alpha tabs run a helper elsewhere, so `alpha` is the shell's report
+# winning; theta is behind ssh and delta has reported nothing, so each is
+# named by its oldest process.
 [pref.tab_identity.targets.kitty]
 target = "kitty_tabs"
-key = "cards"
+key = "tall"
 accumulate = true
-want_any_contain = " 1  alpha "
+want_any_contain = "╭\ue0b6 alpha \ue0b4"
 
 [pref.tab_identity.targets.kitty_remote]
 target = "kitty_tabs"
-key = "cards"
+key = "tall"
 accumulate = true
-want_any_contain = " 3  gamma "
+want_any_contain = "╭\ue0b6 theta \ue0b4"
 
 [pref.tab_identity.targets.kitty_no_report]
 target = "kitty_tabs"
-key = "panel"
+key = "tall"
 accumulate = true
-want_any_contain = " 4  delta "
+want_any_contain = " 4 \uf00c delta "
 
 [pref.tab_identity.targets.kitty_home]
 target = "kitty_tabs"
-key = "cards"
+key = "tall"
 accumulate = true
-want_any_contain = " 2  ~ "
+want_any_contain = " 10   ~ "
+
+# The probe's twelfth tab, its title its own path: named in the form with no
+# labels.
+[pref.tab_identity.targets.kitty_path_title]
+target = "kitty_tabs"
+key = "lines"
+accumulate = true
+want_any_contain = " 12   alpha "
+
+# Behind ssh a path in the title is the far side's, so it is drawn even when
+# it spells this side's directory.
+[pref.tab_identity.targets.kitty_remote_title]
+target = "kitty_tabs"
+key = "tall"
+accumulate = true
+want_any_contain = " 5 S /srv/theta "
+
+# Whether a tab is behind ssh is asked of its foreground processes, each for
+# its command, and an answer is kept five seconds, by the probe's clock and
+# not the drawer's own number: the probe's thirteen tabs hold two processes
+# each, asked by a first redraw, by none at once after, by none a quarter
+# second short of the five, and again at them.
+[pref.tab_identity.targets.kitty_remote_asked]
+target = "kitty_tabs"
+key = "asked"
+accumulate = true
+want_any = "26 0 0 26"
+
+# A tab whose directory cannot be read is named by its title.
+[pref.tab_identity.targets.kitty_no_directory]
+target = "kitty_tabs"
+key = "tall"
+accumulate = true
+want_any_contain = " 13   shell "
+
+# A report kitty keeps and cannot read, a URL urlparse refuses or a byte no
+# UTF-8 decodes, is no report: its tab is drawn as one that reported
+# nothing, and the tabs round it as they are without it.
+[pref.tab_identity.targets.kitty_unread]
+target = "kitty_tabs"
+key = "unreported"
+accumulate = true
+want_any = "card as unreported"
+
+[pref.tab_identity.targets.kitty_unread_strip]
+target = "kitty_tabs"
+key = "unreported"
+accumulate = true
+want_any = "strip as unreported"
+
+# A directory whose name holds a byte no UTF-8 decodes, read from its
+# process as Python reads such a name on Linux, takes its hue by the name's
+# bytes, and its label is the name less that byte.
+[pref.tab_identity.targets.kitty_unencodable]
+target = "kitty_tabs"
+key = "unread_fill"
+accumulate = true
+want_any_contain = "╭\ue0b6[b8bb26] caf [32302f]\ue0b4"
+
+# A title is the tab's own path however its shell or macOS spells it: under
+# `~`; under /tmp or /etc where the process's directory reads /private/tmp
+# or /private/etc; and against a report that ends in a slash.
+[pref.tab_identity.targets.kitty_home_title]
+target = "kitty_tabs"
+key = "edge"
+accumulate = true
+want_any_contain = " 1   work "
+
+[pref.tab_identity.targets.kitty_private_title]
+target = "kitty_tabs"
+key = "edge"
+accumulate = true
+want_any_contain = " 2   build "
+
+[pref.tab_identity.targets.kitty_private_etc_title]
+target = "kitty_tabs"
+key = "titled"
+accumulate = true
+want_any_contain = " 2   ssh "
+
+[pref.tab_identity.targets.kitty_slash_title]
+target = "kitty_tabs"
+key = "edge"
+accumulate = true
+want_any_contain = " 3   zeta "
+
+# Two tabs with no directory, side by side, are no group: no label, two rows
+# each. And a first tab alone in its directory has its air row above it,
+# under the card's top edge.
+[pref.tab_identity.targets.kitty_no_directory_pair]
+target = "kitty_tabs"
+key = "edge_tabs"
+accumulate = true
+want_any = "5 10-11"
+
+[pref.tab_bar_shape.targets.kitty_first_alone]
+target = "kitty_tabs"
+key = "edge_tabs"
+accumulate = true
+want_any = "1 0-3"
+
+# In the snug form too, a row shorter.
+[pref.tab_bar_shape.targets.kitty_first_alone_snug]
+target = "kitty_tabs"
+key = "edge_snug_tabs"
+accumulate = true
+want_any = "1 0-3"
+
+# A title exactly as wide as its room is drawn whole, to the cell before the
+# gap.
+[pref.tab_primary_line.targets.kitty_title_fits]
+target = "kitty_tabs"
+key = "edge"
+accumulate = true
+want_any_contain = " 4   sixteen cells ok   ▌"
+
+# An active tab that starts a later group has its upper band in its label's
+# air, beside the rail.
+[pref.tab_bar_shape.targets.kitty_band_later]
+target = "kitty_tabs"
+key = "edge"
+accumulate = true
+want_any_contain = "▐│\U0001fbee▂"
+
+# An active first tab alone has its upper band in the air row it adds under
+# the card's top edge, and an active last tab in no group has it in the air
+# of the tab before.
+[pref.tab_bar_shape.targets.kitty_band_first]
+target = "kitty_tabs"
+key = "marks"
+accumulate = true
+want_any_contain = "▐ \U0001fbee▂"
+
+[pref.tab_bar_shape.targets.kitty_band_last]
+target = "kitty_tabs"
+key = "tall_last"
+accumulate = true
+want_any_contain = "▐ \U0001fbee▂"
+
+# A pin is read from tab_hues.json beside the drawer: a name and a colour
+# written `#rrggbb`. Any other value is no pin, a file that is no JSON pins
+# nothing, and a pinned directory's label is drawn in its pin.
+[pref.tab_identity.targets.kitty_pin_read]
+target = "kitty_tabs"
+key = "pins"
+accumulate = true
+want_any = "pins alpha d65d0e"
+
+[pref.tab_identity.targets.kitty_pin_unread]
+target = "kitty_tabs"
+key = "pins"
+accumulate = true
+want_any = "not json none"
+
+[pref.tab_identity.targets.kitty_pin_no_object]
+target = "kitty_tabs"
+key = "pins"
+accumulate = true
+want_any = "not an object none"
+
+[pref.tab_identity.targets.kitty_pin_drawn]
+target = "kitty_tabs"
+key = "pinned_fill"
+accumulate = true
+want_any_contain = "[d65d0e] alpha "
+
+# A pin is by the directory's name, so it holds where the shell reports the
+# directory with a trailing slash.
+[pref.tab_identity.targets.kitty_pin_slashed]
+target = "kitty_tabs"
+key = "pinned_slashed_fill"
+accumulate = true
+want_any_contain = "[d65d0e] zeta "
+
+# Past the last cmd+N the index is no shortcut, so it is a step dimmer than
+# the nine before it, and plain on a tab holding a session: the probe's
+# thirteenth holds one.
+[pref.tab_identity.targets.kitty_beyond_jump]
+target = "kitty_tabs"
+key = "lines_ink"
+accumulate = true
+want_any_contain = "{928374}10 "
+
+# In a strip too.
+[pref.tab_identity.targets.kitty_beyond_jump_strip]
+target = "kitty_tabs"
+key = "strip_long_ink"
+accumulate = true
+want_any_contain = "{928374}10 "
+
+# And the ninth, the last cmd+N reaches, keeps the nine's ink, in a strip
+# too, where the probe's ninth `strip_lone` tab is alone.
+[pref.tab_identity.targets.kitty_last_jump]
+target = "kitty_tabs"
+key = "lines_ink"
+accumulate = true
+want_any_contain = "{a89984}9 "
+
+[pref.tab_identity.targets.kitty_strip_last_jump]
+target = "kitty_tabs"
+key = "strip_lone_ink"
+accumulate = true
+want_any_contain = "{a89984}9 "
+
+# A run of neighbours in one directory says it once. Its first tab draws a
+# label: an arc hooking the run's rail, then a round pill filled with the
+# directory's hue, the name dark and bold.
+[pref.tab_identity.targets.kitty_label]
+target = "kitty_tabs"
+key = "tall_ink"
+accumulate = true
+want_any_contain = "{98971a}╭\ue0b6 {1d2021}alpha {98971a}\ue0b4"
+
+[pref.tab_identity.targets.kitty_label_fill]
+target = "kitty_tabs"
+key = "tall_fill"
+accumulate = true
+want_any_contain = "╭\ue0b6[98971a] alpha [32302f]\ue0b4"
+
+[pref.tab_identity.targets.kitty_label_bold]
+target = "kitty_tabs"
+key = "tall_bold"
+accumulate = true
+want_any = "beta"
+
+# Only a run's first tab is labelled, and a run of one is not: the probe's
+# seventh tab, a stray, keeps its two rows only while every tab above it
+# keeps its own.
+[pref.tab_identity.targets.kitty_once_per_run]
+target = "kitty_tabs"
+key = "tall_tabs"
+accumulate = true
+want_any = "7 17-18"
+
+# A directory another tab splits is two groups with the same label: the
+# probe's eleventh tab starts alpha's second.
+[pref.tab_identity.targets.kitty_later_run]
+target = "kitty_tabs"
+key = "labels"
+accumulate = true
+want_any_contain = "11 [1d2021]▐[32302f]╭\ue0b6[98971a] alpha [32302f]\ue0b4"
+
+# A directory's hue is its checksum's unless a neighbouring group has that
+# one, when it is the next: two groups side by side in one hue read as one.
+# The probe's gamma, omega and iota all draw the first group's by checksum,
+# and gamma comes round again after iota, so each is dealt a hue of its own.
+# alpha and beta, unlike their neighbours, keep their checksums'.
+[pref.tab_identity.targets.kitty_hue_kept]
+target = "kitty_tabs"
+key = "dealt_fill"
+accumulate = true
+want_any_contain = "[98971a] gamma "
+
+[pref.tab_identity.targets.kitty_hue_dealt]
+target = "kitty_tabs"
+key = "dealt_fill"
+accumulate = true
+want_any_contain = "[83a598] omega "
+
+[pref.tab_identity.targets.kitty_hue_dealt_between]
+target = "kitty_tabs"
+key = "dealt_fill"
+accumulate = true
+want_any_contain = "[b8bb26] iota "
+
+# With every hue taken beside it, a directory keeps its checksum's: the
+# probe's elm stands beside oak, ivy and fir.
+[pref.tab_identity.targets.kitty_hue_hemmed]
+target = "kitty_tabs"
+key = "hued_out_fill"
+accumulate = true
+want_any_contain = "[83a598] elm "
+
+# The bar is the tabs kitty draws: a tab its filter hides between two in one
+# directory leaves those two a group.
+[pref.tab_identity.targets.kitty_filtered]
+target = "kitty_tabs"
+key = "filtered"
+accumulate = true
+want_any_contain = "│  2   two "
+
+# A strip deals the same hues: the probe's bare strip opens with beta's group.
+[pref.tab_identity.targets.kitty_hue_strip]
+target = "kitty_tabs"
+key = "strip_bare_fill"
+accumulate = true
+want_any_contain = "[b8bb26]beta[32302f]"
+
+[pref.tab_identity.targets.kitty_hue_beta]
+target = "kitty_tabs"
+key = "tall_fill"
+accumulate = true
+want_any_contain = "[b8bb26] beta "
+
+# Every tab of a directory with a label on the bar wears its index in that
+# directory's hue: beside the rail in a run, and with no rail on a stray, a
+# tab in no run whose directory is labelled elsewhere. A tab whose directory
+# has no label keeps the plain index and no rail, as delta's.
+[pref.tab_identity.targets.kitty_thread]
+target = "kitty_tabs"
+key = "tall_ink"
+accumulate = true
+want_any_contain = "▐{98971a}│  {98971a}2 "
+
+[pref.tab_identity.targets.kitty_stray]
+target = "kitty_tabs"
+key = "tall_ink"
+accumulate = true
+want_any_contain = "▐   {98971a}7 "
+
+[pref.tab_identity.targets.kitty_lone]
+target = "kitty_tabs"
+key = "tall_ink"
+accumulate = true
+want_any_contain = "▐   {a89984}4 "
 
 # The other half of the stated taste — "the index is what cmd+N jumps to".
-# One representative binding of the nine: if a remap wipes them, goto_tab 1
-# goes with the rest.
+# One representative binding of the nine: if a remap wipes them, cmd+1 goes
+# with the rest. The whole entry, key and all: a host's own map to tab 11
+# also contains `goto_tab 1`.
 [pref.tab_identity.targets.kitty_index_jump]
 target = "kitty"
 key = "map"
 accumulate = true
-want_any_contain = "goto_tab 1"
+want_any = "cmd+1 goto_tab 1"
 
 # A new tab starts where the current one is. kitty's default new_tab starts at
 # kitty's own launch directory — home, from the Dock — so the directory the bar
@@ -1196,12 +1514,13 @@ want_any_contain = "goto_tab 1"
 # does; with no report, or behind ssh, it is the newest foreground process's
 # directory by syscall (kitty 0.51.0's window.py, not its page). `ascii`:
 # under a non-Latin layout a map without it loses to kitty's default new_tab,
-# which carries it.
+# which carries it. --location=after: kitty appends a new tab at the end of
+# the bar (TabManager.new_tab, 0.51.1), which scatters a directory's tabs.
 [pref.tab_identity.targets.kitty_new_tab_cwd]
 target = "kitty"
 key = "map"
 accumulate = true
-want_any = "--allow-fallback=shifted,ascii cmd+t launch --type=tab --cwd=last_reported"
+want_any = "--allow-fallback=shifted,ascii cmd+t launch --type=tab --cwd=last_reported --location=after"
 
 # The tmux twin: windows are named by their directory basename and numbered
 # from 1 with no gaps — index plus working directory, the same identity rule.
@@ -1225,16 +1544,532 @@ target = "tmux"
 key = "set-titles-string"
 want_contains = "pane_current_path"
 
+[pref.tab_primary_line]
+value = "the line that tells a tab apart is the bright one: its title, or its directory when the title says nothing more"
+why = "Tabs that share a directory differ only in what runs there, so that line carries the scan; the directory is said once, by its group's label."
+
+# The probe's first tab is active: its index #d5c4a1 and its title
+# active_tab_background, both bold. An inactive title is #bdae93.
+[pref.tab_primary_line.targets.kitty_active_title]
+target = "kitty_tabs"
+key = "tall_ink"
+accumulate = true
+want_any_contain = "{d5c4a1}1   {8ec07c}shell"
+
+[pref.tab_primary_line.targets.kitty_active_bold]
+target = "kitty_tabs"
+key = "tall_bold"
+accumulate = true
+want_any = "1   shell"
+
+[pref.tab_primary_line.targets.kitty_inactive_title]
+target = "kitty_tabs"
+key = "tall_ink"
+accumulate = true
+want_any_contain = "{bdae93}build"
+
+# A title that is only the tab's path is a shell at its prompt. Under a label
+# the directory is already said, so the tab shows a quiet prompt mark, as the
+# probe's twelfth does; in a strip, where a label or the index's hue says it,
+# the tab is its index alone.
+[pref.tab_primary_line.targets.kitty_prompt]
+target = "kitty_tabs"
+key = "tall_ink"
+accumulate = true
+want_any_contain = "{98971a}12   {928374}\u276f "
+
+[pref.tab_primary_line.targets.kitty_strip_prompt]
+target = "kitty_tabs"
+key = "strip_long"
+accumulate = true
+want_any_contain = "logs   12   13 shell"
+
+# kitty's zsh integration titles a prompt four names deep `…/` and the path's
+# last three (three below home, which counts as one). That is still only the
+# tab's path: alone the tab is named by its directory, under a label it is
+# the prompt mark, and in a strip its index. Words after `…/` that begin
+# inside a name are a title, as the probe's `…/rv/beta` in /srv/beta; and
+# behind ssh, where the integration puts the host first, the title is kept.
+[pref.tab_primary_line.targets.kitty_short_path]
+target = "kitty_tabs"
+key = "deep"
+accumulate = true
+want_any = "▐ ▐ 1   deep"
+
+[pref.tab_primary_line.targets.kitty_short_path_prompt]
+target = "kitty_tabs"
+key = "deep"
+accumulate = true
+want_any_contain = " 4   \u276f "
+
+[pref.tab_primary_line.targets.kitty_short_path_inside]
+target = "kitty_tabs"
+key = "deep"
+accumulate = true
+want_any_contain = " 2   \u2026/rv/beta "
+
+[pref.tab_primary_line.targets.kitty_short_path_remote]
+target = "kitty_tabs"
+key = "deep"
+accumulate = true
+want_any_contain = " 5   host: \u2026/a/b/far "
+
+[pref.tab_primary_line.targets.kitty_short_path_strip]
+target = "kitty_tabs"
+key = "strip_deep"
+accumulate = true
+want_any_contain = " 3    4 "
+
+# A title is the tab's path only when it is the whole path: `vim` in
+# /srv/nvim ends the directory's name and is still a title.
+[pref.tab_primary_line.targets.kitty_suffix_title]
+target = "kitty_tabs"
+key = "joined"
+accumulate = true
+want_any_contain = " 7   vim "
+
+# kitty places text by the grapheme: a flag, a skin tone or a family is
+# several code points in two cells, and an accent joins its letter. The bar
+# measures a text by drawing it on kitty's own screen, so an accent is drawn
+# and a row holding a flag still ends in the card's gutter (tab_bar_shape /
+# kitty_edges). A control character is dropped: a tab's title set by hand
+# reaches the drawer raw, and a line feed drawn in a strip scrolled the
+# strip away.
+[pref.tab_primary_line.targets.kitty_accent]
+target = "kitty_tabs"
+key = "glyphs"
+accumulate = true
+want_any_contain = " 6   cafe\u0301 au lait "
+
+[pref.tab_primary_line.targets.kitty_accent_name]
+target = "kitty_tabs"
+key = "glyphs"
+accumulate = true
+want_any_contain = " 3   cafe\u0301 "
+
+[pref.tab_primary_line.targets.kitty_strip_no_cell]
+target = "kitty_tabs"
+key = "strip_glyphs"
+accumulate = true
+want_any_contain = " 7 bellfe\u2026"
+
+# A title of nothing but such characters says nothing: under a label, the
+# prompt mark.
+[pref.tab_primary_line.targets.kitty_no_cell_only]
+target = "kitty_tabs"
+key = "glyphs"
+accumulate = true
+want_any_contain = " 8   \u276f "
+
+# A title of `~` and a NUL, set by hand, is no path: os.path.expanduser
+# raises on it, and an error there draws the tab, and in a strip every tab,
+# in kitty's fade style. It is a title, drawn without the NUL.
+[pref.tab_primary_line.targets.kitty_hand_tilde]
+target = "kitty_tabs"
+key = "titled"
+accumulate = true
+want_any_contain = " 1   ~x"
+
+[pref.tab_primary_line.targets.kitty_hand_tilde_strip]
+target = "kitty_tabs"
+key = "strip_titled"
+accumulate = true
+want_any_contain = "\ue0b61 ~x\ue0b4 2 ssh "
+
+# A title is cut by the grapheme too: the probe's flag, thumb and family are
+# six cells, each kept whole, and the words after them keep the rest.
+[pref.tab_primary_line.targets.kitty_cut]
+target = "kitty_tabs"
+key = "glyphs"
+accumulate = true
+want_any_contain = " \U0001f1ec\U0001f1ea \U0001f44d\U0001f3fd \U0001f468\u200d\U0001f469\u200d\U0001f467 a titl\u2026"
+
+# And a wide grapheme stands whole on its cells' ground: the flag in a
+# label's name on the pill's hue.
+[pref.tab_identity.targets.kitty_label_flag]
+target = "kitty_tabs"
+key = "glyphs_fill"
+accumulate = true
+want_any_contain = "[98971a] \U0001f1ec\U0001f1ea geo [32302f]"
+
+# A code point kitty joins to the cell before it, a skin tone or a dakuten,
+# has no cell of its own where it opens a text, though alone it has width:
+# drawn, it joined the cell before and left its row short of the card's
+# gutter (tab_bar_shape / kitty_edges, the probe's `joined` bar). Its fourth
+# tab is alone in a directory whose name opens with a skin tone. Its third
+# has a halfwidth dakuten after a bell, and so after a cell: it joins `f`.
+[pref.tab_primary_line.targets.kitty_joined_name]
+target = "kitty_tabs"
+key = "joined"
+accumulate = true
+want_any_contain = " 4   tone "
+
+[pref.tab_primary_line.targets.kitty_joined_after]
+target = "kitty_tabs"
+key = "joined"
+accumulate = true
+want_any_contain = " 3   half\uff9e way "
+
+# And a control character is dropped before kitty sees the text, so the
+# flags either side of one pair as written: the probe's eleventh `joined`
+# tab is twelve flags, each code point after a bell, cut to the seven its
+# room holds.
+[pref.tab_primary_line.targets.kitty_flags_apart]
+target = "kitty_tabs"
+key = "joined"
+accumulate = true
+want_any_contain = " 11   \U0001f1ec\U0001f1ea\U0001f1ec\U0001f1ea\U0001f1ec\U0001f1ea\U0001f1ec\U0001f1ea\U0001f1ec\U0001f1ea\U0001f1ec\U0001f1ea\U0001f1ec\U0001f1ea… "
+
+# A label is placed by the grapheme as well: twelve accents of two code
+# points each are twelve cells, and an escape and a line feed are none.
+[pref.tab_identity.targets.kitty_label_accents]
+target = "kitty_tabs"
+key = "joined"
+accumulate = true
+want_any_contain = "\u256d\ue0b6 e\u0301e\u0301e\u0301e\u0301e\u0301e\u0301e\u0301e\u0301e\u0301e\u0301e\u0301e\u0301 \ue0b4"
+
+[pref.tab_identity.targets.kitty_label_odd]
+target = "kitty_tabs"
+key = "joined"
+accumulate = true
+want_any_contain = "\u256d\ue0b6 cafe\u0301[31m \ue0b4"
+
+[pref.tab_account_mark]
+value = "a round dot at a tab's right"
+why = "Whose session a tab holds is a mark, not the tab's shape: the shape is where the active tab shows, and one colour repeated down the bar outweighed it."
+
+# A dot at a tab's right: gold for the personal account, purple for any
+# other, none on a tab with no session. The probe's eleventh tab holds a
+# personal session, its third another account's, its second none.
+[pref.tab_account_mark.targets.kitty_personal]
+target = "kitty_tabs"
+key = "lines_ink"
+accumulate = true
+want_any_contain = "8   {bdae93}shell            {fabd2f}• {32302f}▌"
+
+[pref.tab_account_mark.targets.kitty_other]
+target = "kitty_tabs"
+key = "lines_ink"
+accumulate = true
+want_any_contain = "13   {bdae93}shell            {d3869b}• {32302f}▌"
+
+[pref.tab_account_mark.targets.kitty_none]
+target = "kitty_tabs"
+key = "tall"
+accumulate = true
+want_any_contain = "\uf0f3 build              ▌"
+
+# In the strip, where a tab has no right end of its own, the mark is a line
+# under the index in the same two colours, and none under the second tab's.
+[pref.tab_account_mark.targets.kitty_strip_personal]
+target = "kitty_tabs"
+key = "strip_line"
+accumulate = true
+want_any_contain = "<fabd2f>1<->"
+
+[pref.tab_account_mark.targets.kitty_strip_other]
+target = "kitty_tabs"
+key = "strip_line"
+accumulate = true
+want_any_contain = "<d3869b>3<->"
+
+# A tab too narrow for any title keeps its account's line: of thirteen in
+# 30 columns, the first.
+[pref.tab_account_mark.targets.kitty_strip_narrow_account]
+target = "kitty_tabs"
+key = "strips_at_line"
+accumulate = true
+want_any_contain = "30 1 <->\ue0b6 \ue0b6<fabd2f>1<->"
+
+[pref.tab_account_mark.targets.kitty_strip_none]
+target = "kitty_tabs"
+key = "strip_line"
+accumulate = true
+want_any_contain = "<-> shell\ue0b4 2 \uf0f3 build  <"
+
+# The strip's inks and weights are the card's: a label's name dark and bold,
+# the active index and title bold, a bell red before an inactive title, and
+# a stray's index in its directory's hue.
+[pref.tab_bar_shape.targets.kitty_strip_bold]
+target = "kitty_tabs"
+key = "strip_bold"
+accumulate = true
+want_any_contain = "alpha  1 shell"
+
+[pref.tab_bar_shape.targets.kitty_strip_label_ink]
+target = "kitty_tabs"
+key = "strip_ink"
+accumulate = true
+want_any_contain = "{1d2021}alpha"
+
+[pref.tab_bar_shape.targets.kitty_strip_active_ink]
+target = "kitty_tabs"
+key = "strip_ink"
+accumulate = true
+want_any_contain = "{d5c4a1}1 {8ec07c}shell"
+
+[pref.tab_bar_shape.targets.kitty_strip_bell_ink]
+target = "kitty_tabs"
+key = "strip_ink"
+accumulate = true
+want_any_contain = "{fb4934}\uf0f3 {bdae93}build"
+
+[pref.tab_bar_shape.targets.kitty_strip_stray_ink]
+target = "kitty_tabs"
+key = "strip_long_ink"
+accumulate = true
+want_any_contain = "{98971a}7 "
+
+# The mark is read from the foreground command's environment, which the probe
+# asks of real processes: a session whose account has no name carries no
+# mark, where it once read as another account's, and a variable that is not
+# such an object carries none.
+[pref.tab_account_mark.targets.kitty_read_personal]
+target = "kitty_tabs"
+key = "accounts"
+accumulate = true
+want_any = "personal fabd2f"
+
+[pref.tab_account_mark.targets.kitty_read_other]
+target = "kitty_tabs"
+key = "accounts"
+accumulate = true
+want_any = "other d3869b"
+
+[pref.tab_account_mark.targets.kitty_read_unnamed]
+target = "kitty_tabs"
+key = "accounts"
+accumulate = true
+want_any = "unnamed -"
+
+[pref.tab_account_mark.targets.kitty_read_empty]
+target = "kitty_tabs"
+key = "accounts"
+accumulate = true
+want_any = "empty -"
+
+[pref.tab_account_mark.targets.kitty_read_garbled]
+target = "kitty_tabs"
+key = "accounts"
+accumulate = true
+want_any = "garbled -"
+
+# An answer, a session's or none, is kept by the command's pid five seconds,
+# as an ssh answer is: a launcher that execs into a session keeps its pid,
+# and a pid comes round again. The probe's thirteen tabs are read by a first
+# redraw, by none at once after, by none a quarter second short of the five,
+# and again at them. Its first tab holds a session, then its shell, then,
+# five seconds on, a command with no session under the first pid.
+[pref.tab_account_mark.targets.kitty_account_asked]
+target = "kitty_tabs"
+key = "accounts_asked"
+accumulate = true
+want_any = "13 0 0 13"
+
+[pref.tab_account_mark.targets.kitty_reused_pid]
+target = "kitty_tabs"
+key = "reused"
+accumulate = true
+want_any = "dot none none"
+
+# Which command that is, the probe asks of a real terminal: a child process
+# leading the foreground of a pty of its own is found as that window's
+# leader, listed in its group, and read for its account.
+[pref.tab_account_mark.targets.kitty_foreground_leader]
+target = "kitty_tabs"
+key = "foreground"
+accumulate = true
+want_any = "leader yes"
+
+[pref.tab_account_mark.targets.kitty_foreground_group]
+target = "kitty_tabs"
+key = "foreground"
+accumulate = true
+want_any = "group yes"
+
+[pref.tab_account_mark.targets.kitty_foreground_account]
+target = "kitty_tabs"
+key = "foreground"
+accumulate = true
+want_any = "account fabd2f"
+
 [pref.program_status]
 value = "a tab shows when a program in it is working, waiting on you, done or failed"
 why = "Proactive: a tab steering a long job says it needs you without being looked at. A signal beside the bell's symbol, not part of the name. kitty reads it from OSC 7501 reports (0.50), which Claude Code sends once kitty answers its probe; tmux 3.8 and 3.6a drop a bare report (3.8 measured, both read), so from inside either it does not show."
 
-# The probe's third tab reports a status of `S`, drawn before what runs there.
+# The probe's third tab reports a blocked program, drawn in the marks' gutter
+# between the index and the title.
 [pref.program_status.targets.kitty]
 target = "kitty_tabs"
-key = "cards"
+key = "tall"
 accumulate = true
-want_any_contain = "│  S  shell"
+want_any_contain = " 3 \uf071 tests"
+
+# A status is coloured by what it asks of you: blocked and failed take the
+# bell's red, done a bright cream, and anything else, working included, the
+# tab's quiet ink. `S` is a status no kitty state produces.
+[pref.program_status.targets.kitty_blocked]
+target = "kitty_tabs"
+key = "tall_ink"
+accumulate = true
+want_any_contain = "{fb4934}\uf071"
+
+[pref.program_status.targets.kitty_failed]
+target = "kitty_tabs"
+key = "tall_ink"
+accumulate = true
+want_any_contain = "{fb4934}\ue654"
+
+[pref.program_status.targets.kitty_done]
+target = "kitty_tabs"
+key = "tall_ink"
+accumulate = true
+want_any_contain = "{ebdbb2}\uf00c"
+
+[pref.program_status.targets.kitty_unknown]
+target = "kitty_tabs"
+key = "tall_ink"
+accumulate = true
+want_any_contain = "{a89984}S"
+
+[pref.program_status.targets.kitty_strip]
+target = "kitty_tabs"
+key = "strip_ink"
+accumulate = true
+want_any_contain = "{fb4934}\uf071"
+
+# A strip's tab too narrow for a glyph says its status by its index, in the
+# status's own ink where it has one, as it says a bell: the probe's third
+# tab is blocked, its fourth done and its eleventh failed, each three columns
+# of a strip with none to spare. Where the strip has a few columns over,
+# such a mark is given its cell before any title is: with four over, the
+# second tab's bell and the third's glyph are back, each beside an index in
+# its directory's hue, and the fourth still says done by its index.
+[pref.program_status.targets.kitty_strip_index_blocked]
+target = "kitty_tabs"
+key = "strip_tight_ink"
+accumulate = true
+want_any_contain = "{fb4934}3 "
+
+[pref.program_status.targets.kitty_strip_index_done]
+target = "kitty_tabs"
+key = "strip_tight_ink"
+accumulate = true
+want_any_contain = "{ebdbb2}4 "
+
+[pref.program_status.targets.kitty_strip_index_failed]
+target = "kitty_tabs"
+key = "strip_tight_ink"
+accumulate = true
+want_any_contain = "{fb4934}11 "
+
+[pref.program_status.targets.kitty_strip_mark_back]
+target = "kitty_tabs"
+key = "strip_spare_ink"
+accumulate = true
+want_any_contain = "{98971a}3 {fb4934}\uf071  {ebdbb2}4 "
+
+# A tab that rang and is blocked keeps both: with a cell for one glyph it
+# shows the bell and says the status by its index's red, and with two more,
+# both glyphs and no title. The marks stand without a title, and the last
+# keeps no space of its own where none follows.
+[pref.program_status.targets.kitty_strip_rang_blocked]
+target = "kitty_tabs"
+key = "strip_rang_ink"
+accumulate = true
+want_any_contain = "{fb4934}2 {fb4934}\uf0f3"
+
+[pref.program_status.targets.kitty_strip_marks_untitled]
+target = "kitty_tabs"
+key = "strip_rang_both"
+accumulate = true
+want_any_contain = "2 \uf0f3 \uf071  3"
+
+# A one-glyph tab shows its status's glyph, not the count beside it.
+[pref.program_status.targets.kitty_strip_counted]
+target = "kitty_tabs"
+key = "strip_counted"
+accumulate = true
+want_any_contain = "2 \uf110 \ue0b4"
+
+# The bell is as wide as kitty.conf's bell_on_tab draws it: kitty's own, two
+# cells, fits the strip it is planned in, and with none a tab that rang has
+# no blank cell for it.
+[pref.program_status.targets.kitty_strip_bell_width]
+target = "kitty_tabs"
+key = "strip_emoji_bell"
+accumulate = true
+want_any_contain = "2\ue0b4 3 \ue0b4"
+
+[pref.program_status.targets.kitty_strip_no_bell]
+target = "kitty_tabs"
+key = "strip_no_bell"
+accumulate = true
+want_any_contain = "2 \uf071 review"
+
+# No mark given a cell is taken back: of six tabs in 29 columns the sixth
+# keeps the cell its working status was given.
+[pref.program_status.targets.kitty_strip_kept]
+target = "kitty_tabs"
+key = "strip_revoked"
+accumulate = true
+want_any_contain = "6 \uf110 \ue0b4"
+
+# No column stays idle while a tab could take a step with it: of six tabs
+# in 72 columns the fifth has its label and its title cut to fit, where
+# three columns stood empty beyond a search held to the even length.
+[pref.tab_bar_shape.targets.kitty_strip_idle]
+target = "kitty_tabs"
+key = "strip_idle_tabs"
+accumulate = true
+want_any = "6 62-71"
+
+# A bell and a status together are wider than the gutter: the title follows
+# them.
+[pref.program_status.targets.kitty_wide_marks]
+target = "kitty_tabs"
+key = "tall"
+accumulate = true
+want_any_contain = " 9 \uf0f3 \uf110 deploy "
+
+# A working program's percentage stands at the tab's right, before the
+# account's dot, in the status's ink: after the glyph it pushed that one
+# tab's title four cells off the edge the others share.
+[pref.program_status.targets.kitty_progress]
+target = "kitty_tabs"
+key = "tall_ink"
+accumulate = true
+want_any_contain = "deploy     {a89984}42%   {32302f}▌"
+
+# A status several windows share carries their count after its glyph, which
+# stays in the marks' gutter with it; a working one's percentage still
+# stands at the right.
+[pref.program_status.targets.kitty_count]
+target = "kitty_tabs"
+key = "marks"
+accumulate = true
+want_any = "▐ ▐ 1 \uf071 2 review"
+
+[pref.program_status.targets.kitty_count_progress]
+target = "kitty_tabs"
+key = "marks"
+accumulate = true
+want_any_contain = " 2 \uf110 3 deploy     42% "
+
+# It stands wherever it fits after the marks, to the last cell.
+[pref.program_status.targets.kitty_progress_edge]
+target = "kitty_tabs"
+key = "marks_edge"
+accumulate = true
+want_any_contain = " 2 \uf110 3 42% "
+
+# A program working with no progress to report keeps its glyph in the
+# gutter, the commonest working status kitty writes.
+[pref.program_status.targets.kitty_working_bare]
+target = "kitty_tabs"
+key = "marks"
+accumulate = true
+want_any_contain = " 3 \uf110 build "
 
 [pref.command_finish_signal]
 value = "a long command that ends out of sight marks its tab"
@@ -1243,6 +2078,15 @@ why = "A build or a test run reports no program status, so its tab would say not
 [pref.command_finish_signal.targets.kitty]
 key = "notify_on_cmd_finish"
 want = "invisible 30 bell"
+
+# A bell stays on its tab until the tab is visited, so a morning of finished
+# builds is a column of bells. One key clears them all (kitty's
+# clear_bell_indicators, new at 0.51.1), holding under a non-Latin layout.
+[pref.command_finish_signal.targets.kitty_clear_bells]
+target = "kitty"
+key = "map"
+accumulate = true
+want_any = "--allow-fallback=shifted,ascii cmd+shift+b clear_bell_indicators"
 
 [pref.tab_signal_glyphs]
 value = "a tab's signals are plain Nerd Font glyphs, not emoji"
@@ -1255,12 +2099,18 @@ why = "The bell's symbol sits beside the program-status glyphs kitty draws, sing
 key = "bell_on_tab"
 want = "\"\uf0f3  \""
 
-# And the drawer draws it: the probe's second tab has rung.
+# And the drawer draws it, red: the probe's second tab has rung.
 [pref.tab_signal_glyphs.targets.kitty_drawn]
 target = "kitty_tabs"
-key = "cards"
+key = "tall"
 accumulate = true
-want_any_contain = "│  \uf0f3  shell"
+want_any_contain = " 2 \uf0f3 build"
+
+[pref.tab_signal_glyphs.targets.kitty_drawn_ink]
+target = "kitty_tabs"
+key = "tall_ink"
+accumulate = true
+want_any_contain = "{fb4934}\uf0f3"
 
 [pref.horizontal_tab_bar]
 value = "bottom"
@@ -1285,47 +2135,664 @@ target = "tmux"
 key = "status-right"
 want = "#{?#{e|<:#{client_width},60},,#[fg=#b8bb26]#{continuum_status} #[fg=#928374]%-I:%M %p }"
 
-# kitty's bar. The style row hands the drawing to tab_bar.py, and the four
-# rows on kitty_tabs read each form off a rendered bar. The edge is a host's
-# row.
+# kitty's bar. The style row hands the drawing to tab_bar.py, and the rows on
+# kitty_tabs read it off rendered bars. The edge, the margins and the title
+# rows are a host's rows.
 [pref.tab_bar_shape]
-value = "a rounded card per tab down the left edge where the screen has columns to spare; a row of soft pills along the bottom elsewhere"
-why = "A tab says two things, where it is and what runs there, and a card holds both. A card's colour is in its outline and text, never a filled slab, and it has its shape before it is selected. kitty's horizontal bar is one row, so there the active pill alone says both."
+value = "one rounded card down the left edge where the screen has columns to spare, its active tab opening into the terminal; the same card on its side, one strip along the bottom, elsewhere"
+why = "Tabs in one directory read as a group that names the directory once, so a tab's row is free for what runs there, and the active tab is joined to the terminal it shows. Nothing moves when the active tab changes. kitty's horizontal bar is one row, so there a run's label stands before its first tab and the active tab is the terminal's colour, round at both ends."
 
 [pref.tab_bar_shape.targets.kitty]
 key = "tab_bar_style"
 want = "custom"
 
-[pref.tab_bar_shape.targets.kitty_margin]
+# The drawing, on the probe's tall bar unless named. The bar is a card, a step
+# above the terminal's colour, with a top edge drawn by the first tab and a
+# bottom edge by the last.
+[pref.tab_bar_shape.targets.kitty_card_top]
+target = "kitty_tabs"
+key = "tall_ink"
+accumulate = true
+want_any_contain = "{32302f}\U0001fbee▂"
+
+[pref.tab_bar_shape.targets.kitty_card_bottom]
+target = "kitty_tabs"
+key = "tall_ink"
+accumulate = true
+want_any_contain = "{32302f}\U0001fbec\U0001fb82"
+
+# The active tab is the terminal's colour from its round left end through the
+# card's right gutter, so it runs into the terminal.
+[pref.tab_bar_shape.targets.kitty_active]
+target = "kitty_tabs"
+key = "tall_fill"
+accumulate = true
+want_any_contain = "│▐[1d2021] 1   shell            •  "
+
+# And a quarter row taller above and below, in the terminal's colour: the
+# upper band in its label's air row, the lower in its own. Inside a run, as
+# tall_inner's ninth tab, the tab above draws the upper band across its rail.
+[pref.tab_bar_shape.targets.kitty_band_above]
+target = "kitty_tabs"
+key = "tall_ink"
+accumulate = true
+want_any_contain = "{1d2021}\U0001fbee▂"
+
+[pref.tab_bar_shape.targets.kitty_band_below]
+target = "kitty_tabs"
+key = "tall_ink"
+accumulate = true
+want_any_contain = "{1d2021}\U0001fbec\U0001fb82"
+
+[pref.tab_bar_shape.targets.kitty_band_inner]
+target = "kitty_tabs"
+key = "tall_inner"
+accumulate = true
+want_any_contain = "▐│\U0001fbee▂"
+
+# Nothing moves when the active tab changes: with tab 1 active and with tab 9
+# every tab keeps its rows, the last ending on the bar's last.
+[pref.tab_bar_shape.targets.kitty_steady]
+target = "kitty_tabs"
+key = "steady"
+accumulate = true
+want_any = "13 of 13 hold, over 37 rows"
+
+# The strip's air, where no host moves the bar: 8 pt between its ends and the
+# window's sides, 6 pt above and below it. A host that puts the bar on an
+# edge sets its own after these, so each is asked for among the values read.
+[pref.tab_bar_shape.targets.kitty_strip_margin]
 target = "kitty"
 key = "tab_bar_margin_width"
-want = "8"
-
-# A closed card; a panel's divider, which is the next tab's top edge; a bare
-# line with the active tab's bar; and the active pill saying both lines.
-[pref.tab_bar_shape.targets.kitty_cards]
-target = "kitty_tabs"
-key = "cards"
 accumulate = true
-want_any_contain = " ╰──────"
+want_any = "8"
 
-[pref.tab_bar_shape.targets.kitty_panel]
-target = "kitty_tabs"
-key = "panel"
+[pref.tab_bar_shape.targets.kitty_strip_margin_rows]
+target = "kitty"
+key = "tab_bar_margin_height"
 accumulate = true
-want_any_contain = " ├─  2  ~ "
+want_any = "6 6"
+
+# kitty puts a blank row between tabs whenever all fit with one, and a drawer
+# cannot draw there; while tab_title_max_lines reaches the bar's rows the last
+# tab claims every row left over, so no bar kitty lets the drawer own keeps a
+# row of kitty's.
+[pref.tab_bar_shape.targets.kitty_owned]
+target = "kitty_tabs"
+key = "owned"
+accumulate = true
+want_all_contain = "every row"
+
+# And every row of such a bar ends in the card's right gutter, in the bar's
+# last column on the terminal's colour: a row measured a cell out puts it
+# elsewhere. The probe's `glyphs` and `joined` bars hold the text that is
+# easiest to measure wrong. In a window too narrow for an index before the
+# gutter, which kitty gives a bar of under six columns, the card is drawn
+# bare.
+[pref.tab_bar_shape.targets.kitty_edges]
+target = "kitty_tabs"
+key = "edges"
+accumulate = true
+want_all_contain = "every row"
+
+# And kitty draws every row as wide as the drawer counts it. A bar's screen
+# keeps a row too wide to its columns, so each row is painted again a
+# column wider. The probe's `widened` bar holds text kitty draws wider or
+# narrower than its code points' widths say.
+[pref.tab_bar_shape.targets.kitty_counted]
+target = "kitty_tabs"
+key = "counted"
+accumulate = true
+want_all_contain = "every row"
+
+# In a strip, a title kitty draws a cell wider than its code points' widths
+# say hid the active tab after it under kitty's ellipsis (the probe's
+# `strip_widened`).
+[pref.tab_bar_shape.targets.kitty_strip_widened]
+target = "kitty_tabs"
+key = "strip_widened"
+accumulate = true
+want_any_contain = "\ue0b62 deploy"
+
+# The card's four corners and the two openings beside the active tab's
+# bands, each in its place: the top and bottom edges whole, and the gutter
+# cell that ends each band.
+[pref.tab_bar_shape.targets.kitty_top_edge]
+target = "kitty_tabs"
+key = "tall"
+accumulate = true
+want_any = "\U0001fbee▂▂▂▂▂▂▂▂▂▂▂▂▂▂▂▂▂▂▂▂▂▂▂▂▂▂\U0001fbed"
+
+[pref.tab_bar_shape.targets.kitty_bottom_edge]
+target = "kitty_tabs"
+key = "tall"
+accumulate = true
+want_any = "\U0001fbec\U0001fb82\U0001fb82\U0001fb82\U0001fb82\U0001fb82\U0001fb82\U0001fb82\U0001fb82\U0001fb82\U0001fb82\U0001fb82\U0001fb82\U0001fb82\U0001fb82\U0001fb82\U0001fb82\U0001fb82\U0001fb82\U0001fb82\U0001fb82\U0001fb82\U0001fb82\U0001fb82\U0001fb82\U0001fb82\U0001fb82\U0001fbef"
+
+[pref.tab_bar_shape.targets.kitty_opening_above]
+target = "kitty_tabs"
+key = "tall"
+accumulate = true
+want_any_contain = "▂\U0001cd0d"
+
+[pref.tab_bar_shape.targets.kitty_opening_below]
+target = "kitty_tabs"
+key = "tall"
+accumulate = true
+want_any_contain = "\U0001fb82\U0001cd48"
+
+# A character two cells wide takes two: the probe's seventh title holds
+# three, and its row still ends in the gutter's column. A label too long for
+# a narrow bar is cut with an ellipsis inside its pill.
+[pref.tab_primary_line.targets.kitty_wide_cell]
+target = "kitty_tabs"
+key = "tall"
+accumulate = true
+want_any_contain = " 7   \u65e5\u672c\u8a9e build       ▌"
+
+# The dot stands in a card nine columns wide, the narrowest with a cell for
+# it after the index and the gap.
+[pref.tab_account_mark.targets.kitty_slim_dot]
+target = "kitty_tabs"
+key = "slim"
+accumulate = true
+want_any_contain = " 1 •"
+
+# Counted as one cell, a wide character draws a row a cell too long, which
+# kitty clips at the card's edge: only what stands there shows it. The
+# probe's thumb is before a session's dot, which then stands a cell right.
+[pref.tab_primary_line.targets.kitty_wide_cell_dot]
+target = "kitty_tabs"
+key = "glyphs"
+accumulate = true
+want_any_contain = " 5   \U0001f44d\U0001f3fd up            \u2022 ▌"
+
+[pref.tab_identity.targets.kitty_label_cut]
+target = "kitty_tabs"
+key = "narrow"
+accumulate = true
+want_any_contain = " al\u2026 "
+
+# Beside kitty's own tab the card has no bottom edge: the plus is the bar's
+# last row.
+[pref.tab_bar_shape.targets.kitty_plus_last]
+target = "kitty_tabs"
+key = "plus_last"
+accumulate = true
+want_any = "▐                          ▌ / ▐   +                      ▌"
+
+# kitty adds that tab for its option and while a window is dragged by its
+# title bar, and the bar is the same for both, the plus its last row.
+[pref.tab_bar_shape.targets.kitty_dragged]
+target = "kitty_tabs"
+key = "drags"
+accumulate = true
+want_any = "dragged as plus, ending ▐   +                      ▌"
+
+# And it costs the bar a row: in the tall form's fewest rows the thirteen
+# tabs are snug beside it.
+[pref.tab_bar_shape.targets.kitty_plus_exact]
+target = "kitty_tabs"
+key = "plus_exact_tabs"
+accumulate = true
+want_any = "1 0-3"
+
+# Which form a bar takes is a matter of rows: the probe's thirteen tabs at
+# every height from a row a tab to past the tall form, the card without its
+# top edge at the first. And what is drawn at each of those heights, and in
+# a strip at every width from 30 columns to 110 with kitty's own tab and
+# without, is fingerprinted: a
+# threshold a row or a column over shows on no fixed bar. A fingerprint
+# says that a drawing moved, never that it is wrong, so what one alone
+# noticed has a row of its own (`strips_at`, `bands`). When a
+# fingerprint moves on purpose, look first: tests/kitty-strip-scan.py
+# against the drawer before says what moved in a strip.
+[pref.tab_bar_shape.targets.kitty_forms]
+target = "kitty_tabs"
+key = "forms"
+accumulate = true
+want_any = "13:lines-bare 14:lines 15:lines 16:lines 17:lines 18:tight 19:tight 20:tight 21:tight 22:tight 23:tight 24:tight 25:grouped 26:grouped 27:grouped 28:grouped 29:grouped 30:grouped 31:snug 32:snug 33:snug 34:snug 35:tall 36:tall 37:tall 38:tall 39:tall 40:tall"
+
+[pref.tab_bar_shape.targets.kitty_every_height]
+target = "kitty_tabs"
+key = "every_height"
+accumulate = true
+want_any = "card 140cc2b10ed885a4"
+
+[pref.tab_bar_shape.targets.kitty_every_width]
+target = "kitty_tabs"
+key = "every_width"
+accumulate = true
+want_any = "strip 1b50c537848118d5"
+
+# With a row a tab and none over, the card gives up its top edge: with it
+# kitty found two tabs too many, one for the edge's row and one for the
+# ellipsis that then stood in the last. The probe's thirteen tabs in thirteen
+# rows are all placed.
+[pref.tab_bar_shape.targets.kitty_full]
+target = "kitty_tabs"
+key = "full"
+accumulate = true
+want_any_contain = " 13   shell "
+
+# Past that kitty draws the tabs that fit and an ellipsis in the last row, the
+# card still without its top edge: the probe's thirteen in nine rows are eight
+# and the ellipsis.
+[pref.tab_bar_shape.targets.kitty_overflow]
+target = "kitty_tabs"
+key = "overflow"
+accumulate = true
+want_any_contain = "  8   shell "
+
+# A strip with no room for the next tab stops there, with kitty's ellipsis:
+# thirteen tabs in twenty columns are five indexes and it.
+[pref.tab_bar_shape.targets.kitty_strip_overflow]
+target = "kitty_tabs"
+key = "strip_overflow"
+accumulate = true
+want_any_contain = " 2  3  4  5   \u2026"
+
+# Where the tabs at their fewest are more than the columns, the strip is the
+# leading ones that fit before kitty's ellipsis, and no index is drawn cut:
+# of thirteen in 43 columns, twelve and it, where the thirteenth once read 1.
+[pref.tab_bar_shape.targets.kitty_strip_crammed]
+target = "kitty_tabs"
+key = "strip_crammed"
+accumulate = true
+want_any_contain = " 12   \u2026"
+
+# At its narrowest the strip is the leading tabs at their fewest that fit,
+# the last of them blank to kitty's ellipsis: of thirteen in 30 columns
+# eight with the first active, and nine with the ninth.
+[pref.tab_bar_shape.targets.kitty_strip_narrowest]
+target = "kitty_tabs"
+key = "strips_at"
+accumulate = true
+want_any = "30 1 \ue0b6 \ue0b61\ue0b4 2  3  4  5  6  7  8    \u2026"
+
+[pref.tab_bar_shape.targets.kitty_strip_narrowest_active]
+target = "kitty_tabs"
+key = "strips_at"
+accumulate = true
+want_any = "30 9 \ue0b6 1  2  3  4  5  6  7  8 \ue0b69\ue0b4 \u2026"
+
+# The active tab keeps every mark where its room holds them and no title:
+# of thirteen in 54 columns, the ninth its bell, its status and its
+# percentage. Short of them it keeps one glyph, the bell's, as in 47.
+[pref.tab_bar_shape.targets.kitty_strip_active_marks]
+target = "kitty_tabs"
+key = "strips_at"
+accumulate = true
+want_any_contain = "\ue0b69 \uf0f3 \uf110  42%\ue0b4"
+
+[pref.tab_bar_shape.targets.kitty_strip_active_glyph]
+target = "kitty_tabs"
+key = "strips_at"
+accumulate = true
+want_any_contain = "\ue0b69 \uf0f3\ue0b4"
+
+# The active tab's own title is cut as far as three cells: of thirteen in
+# 50 columns, the first's.
+[pref.tab_bar_shape.targets.kitty_strip_active_least]
+target = "kitty_tabs"
+key = "strips_at"
+accumulate = true
+want_any_contain = "\ue0b61 sh\u2026\ue0b4"
+
+# What is left goes to a mark with no cell before a title: of thirteen in
+# 70 columns the eleventh's failed status, not a stub of the tenth's title.
+[pref.tab_bar_shape.targets.kitty_strip_mark_first]
+target = "kitty_tabs"
+key = "strips_at"
+accumulate = true
+want_any_contain = " 10  11 \ue654  12 "
+
+# A strip is planned whole, once a redraw: kitty asks for each tab three
+# times over, to measure it, to measure it again where it is wider than its
+# share, and to draw it, and every answer is the plan's. So the bar is read
+# once, where kitty's second measure of the first tab had read it again.
+[pref.tab_bar_shape.targets.kitty_reads_vertical]
+target = "kitty_tabs"
+key = "reads"
+accumulate = true
+want_any = "vertical 1"
+
+[pref.tab_bar_shape.targets.kitty_reads_strip]
+target = "kitty_tabs"
+key = "reads"
+accumulate = true
+want_any = "horizontal 1"
+
+# Where reading the bar raises, kitty draws each tab that raised in its fade
+# style, and the drawer keeps no earlier bar to draw the others from: a
+# redraw after a good one, a tab opened between, is drawn as by a drawer
+# that never drew.
+[pref.tab_bar_shape.targets.kitty_no_stale_card]
+target = "kitty_tabs"
+key = "stale"
+accumulate = true
+want_any = "card fresh"
+
+[pref.tab_bar_shape.targets.kitty_no_stale_strip]
+target = "kitty_tabs"
+key = "stale"
+accumulate = true
+want_any = "strip fresh"
+
+# And the plan hands out the columns kitty's even shares left idle, first to
+# a mark that had no cell and then to titles: at the Steam Deck's 84 columns
+# the probe's thirteen tabs drew no inactive title and left fifteen columns
+# empty, where the first now has its title.
+[pref.tab_bar_shape.targets.kitty_strip_slack]
+target = "kitty_tabs"
+key = "strip_deck"
+accumulate = true
+want_any_contain = " 1 shell  2 "
+
+# The tab kitty adds after a strip's last is a plus between the strip's ends.
+[pref.tab_bar_shape.targets.kitty_strip_plus]
+target = "kitty_tabs"
+key = "strip_plus"
+accumulate = true
+want_any_contain = "tests  + "
+
+# Beside kitty's own tab the strip has the columns that tab leaves: two long
+# titles in 40 columns end before the plus, where an even share of every
+# column once left it none and kitty drew its ellipsis over it.
+[pref.tab_bar_shape.targets.kitty_strip_plus_room]
+target = "kitty_tabs"
+key = "strip_plus_long"
+accumulate = true
+want_any_contain = "  + \ue0b4"
+
+# The tab a dragged window is over is drawn active, as kitty hands it over.
+[pref.tab_bar_shape.targets.kitty_strip_drag_target]
+target = "kitty_tabs"
+key = "strip_dragged_fill"
+accumulate = true
+want_any_contain = "\ue0b6[1d2021]3 \uf071 tests[32302f]\ue0b4"
+
+# And of the two tabs kitty then hands over active, kitty widens the last,
+# the dragged window's: of the thirteen in 53 columns, the first active and
+# a window dragged over the thirteenth, the thirteenth keeps its title.
+[pref.tab_bar_shape.targets.kitty_strip_drag_widened]
+target = "kitty_tabs"
+key = "strip_dragged_last"
+accumulate = true
+want_any_contain = "\ue0b613 sh\u2026\ue0b4"
+
+# The card is built for the left edge. A bar at the right draws the same
+# card, unmirrored, from its top edge.
+[pref.tab_bar_shape.targets.kitty_right_edge]
+target = "kitty_tabs"
+key = "sides"
+accumulate = true
+want_any = "right as left, from \U0001fbee▂▂▂▂▂▂▂▂▂▂▂▂▂▂▂▂▂▂▂▂▂▂▂▂▂▂\U0001fbed"
+
+# kitty hands a tab its font style, the active one's bold and slanted by
+# default, and the drawer undoes the slant on every cell it draws.
+[pref.tab_bar_shape.targets.kitty_upright]
+target = "kitty_tabs"
+key = "italic"
+accumulate = true
+want_all_contain = "upright"
+
+# A bar a few cells wide loses text before the card: at six columns a label
+# is its hook and a stub of its pill, and an account's dot, which would
+# stand in the index's column, is not drawn.
+[pref.tab_bar_shape.targets.kitty_sliver_index]
+target = "kitty_tabs"
+key = "sliver"
+accumulate = true
+want_any = "▐│▐ 1"
+
+# The tab kitty adds after the last, with tab_bar_show_new_tab_button or while
+# a window is dragged by its title bar: one row of the card, a plus for its index.
+[pref.tab_bar_shape.targets.kitty_new_tab]
+target = "kitty_tabs"
+key = "plus"
+accumulate = true
+want_any = "▐   +                      ▌"
+
+# A bar that fills changes form before kitty hides a tab, every tab in the
+# same form, and each form gives up one kind of air. The probe's bars by rows,
+# read by where each tab lands: no air under a label; then one row a tab with
+# air only where a run ends or begins, so two tabs alone are neighbours; then
+# no air; then no labels and no rails, the active tab one row with a round
+# left end, and every tab drawn. With tab_title_max_lines below the bar's rows
+# no tab can count on a second row, so the bar is that last form whatever its
+# room, and the air is kitty's: at kitty's default of 1 a group's first tab
+# is drawn whole on its one row, between kitty's blank rows.
+[pref.tab_bar_shape.targets.kitty_snug]
+target = "kitty_tabs"
+key = "snug_tabs"
+accumulate = true
+want_any = "1 0-3"
+
+# In the snug form the active tab that starts a group has its row directly
+# under its label, and a group keeps its rail through the air between its
+# tabs.
+[pref.tab_bar_shape.targets.kitty_snug_flat]
+target = "kitty_tabs"
+key = "snug_first"
+accumulate = true
+want_any_contain = "\ue0b4                ▌ / ▐│▐ 1   shell"
+
+[pref.tab_bar_shape.targets.kitty_snug_rail]
+target = "kitty_tabs"
+key = "rails"
+accumulate = true
+want_any = "snug 2-6 11-13 18-20 25-27"
+
+# A rail runs from its label's air to its group's last tab and stops there:
+# the air beneath that tab is the card's alone.
+[pref.tab_bar_shape.targets.kitty_rail_ends]
+target = "kitty_tabs"
+key = "rails"
+accumulate = true
+want_any = "tall 2-7 12-15 20-23 28-31"
+
+# The active tab's bands are the two air rows beside it and no other: the
+# probe's ninth tab, in the tall form.
+[pref.tab_bar_shape.targets.kitty_bands]
+target = "kitty_tabs"
+key = "bands"
+accumulate = true
+want_any = "tall_inner 22 24"
+
+[pref.tab_bar_shape.targets.kitty_grouped]
+target = "kitty_tabs"
+key = "grouped_tabs"
+accumulate = true
+want_any = "3 4-5"
+
+# A tab alone still has air where it meets a group: the probe's fourth.
+[pref.tab_bar_shape.targets.kitty_grouped_lone]
+target = "kitty_tabs"
+key = "grouped_tabs"
+accumulate = true
+want_any = "4 6-7"
+
+[pref.tab_bar_shape.targets.kitty_packed]
+target = "kitty_tabs"
+key = "packed_tabs"
+accumulate = true
+want_any = "5 7-8"
+
+[pref.tab_bar_shape.targets.kitty_tight]
+target = "kitty_tabs"
+key = "tight_tabs"
+accumulate = true
+want_any = "3 4-4"
 
 [pref.tab_bar_shape.targets.kitty_lines]
 target = "kitty_tabs"
 key = "lines"
 accumulate = true
-want_any_contain = " ▌  1  alpha"
+want_any_contain = "▐ \ue0b6 1   shell"
 
-[pref.tab_bar_shape.targets.kitty_pills]
+# Its last row is the card's bottom edge.
+[pref.tab_bar_shape.targets.kitty_lines_bottom]
 target = "kitty_tabs"
-key = "pills"
+key = "lines"
 accumulate = true
-want_any_contain = "\ue0b61 alpha · shell\ue0b4"
+want_any = "\U0001fbec\U0001fb82\U0001fb82\U0001fb82\U0001fb82\U0001fb82\U0001fb82\U0001fb82\U0001fb82\U0001fb82\U0001fb82\U0001fb82\U0001fb82\U0001fb82\U0001fb82\U0001fb82\U0001fb82\U0001fb82\U0001fb82\U0001fb82\U0001fb82\U0001fb82\U0001fb82\U0001fb82\U0001fb82\U0001fb82\U0001fb82\U0001fbef"
+
+[pref.tab_bar_shape.targets.kitty_every_tab]
+target = "kitty_tabs"
+key = "lines_tabs"
+accumulate = true
+want_any = "13 13-14"
+
+# A bar too narrow for a tab's marks cuts them and keeps the card's edge: tab
+# 9, a bell and a status with a percentage, in 12 columns.
+[pref.tab_bar_shape.targets.kitty_narrow_edge]
+target = "kitty_tabs"
+key = "narrow"
+accumulate = true
+want_any = "▐│  9 \uf0f3    ▌"
+
+[pref.tab_bar_shape.targets.kitty_low]
+target = "kitty_tabs"
+key = "low"
+accumulate = true
+want_any_contain = "▐ \ue0b6 1   shell"
+
+# With tab_title_max_lines below the bar's rows, the rows kitty spaces the
+# tabs with keep the terminal's colour: kitty erases the bar in the
+# background the drawer's measuring left, which it sets back to the
+# default. At the bar's rows exactly the drawer owns every row, and draws
+# the card's top.
+[pref.tab_bar_shape.targets.kitty_low_blank]
+target = "kitty_tabs"
+key = "low_fill"
+accumulate = true
+want_any = "[-]"
+
+[pref.tab_bar_shape.targets.kitty_exact_owned]
+target = "kitty_tabs"
+key = "exact"
+accumulate = true
+want_any = "\U0001fbee\u2582\u2582\u2582\u2582\u2582\u2582\u2582\u2582\u2582\u2582\u2582\u2582\u2582\u2582\u2582\u2582\u2582\u2582\u2582\u2582\u2582\u2582\u2582\u2582\u2582\u2582\U0001fbed"
+
+# The horizontal bar, on the probe's first three tabs, one run: a strip of
+# the card's colour with a round end on the ground at each side; the run's
+# label before its first tab; the active tab the terminal's colour, round at
+# both ends, and an inactive one its index, marks and title; an index in its
+# run's hue.
+[pref.tab_bar_shape.targets.kitty_strip]
+target = "kitty_tabs"
+key = "strip"
+accumulate = true
+want_any_contain = "\ue0b61 shell\ue0b4 2 \uf0f3 build  3"
+
+[pref.tab_bar_shape.targets.kitty_strip_ends]
+target = "kitty_tabs"
+key = "strip_fill"
+accumulate = true
+want_any_contain = "tests [1d2021]\ue0b4"
+
+[pref.tab_bar_shape.targets.kitty_strip_active]
+target = "kitty_tabs"
+key = "strip_fill"
+accumulate = true
+want_any_contain = "\ue0b6[1d2021]1 shell[32302f]\ue0b4"
+
+# An active tab at an end of the strip keeps a cell of card between its round
+# end and the strip's, so the two do not read as one doubled end: at both
+# sides of a tab alone, and at the right of the last of nine. A label
+# before the first tab stands between the two already, as in kitty_strip.
+[pref.tab_bar_shape.targets.kitty_strip_pad]
+target = "kitty_tabs"
+key = "strip_one_fill"
+accumulate = true
+want_any_contain = "[1d2021]\ue0b6[32302f] \ue0b6[1d2021]1 shell[32302f]\ue0b4 [1d2021]\ue0b4"
+
+[pref.tab_bar_shape.targets.kitty_strip_pad_last]
+target = "kitty_tabs"
+key = "strip_shared_fill"
+accumulate = true
+want_any_contain = "deploy[32302f]\ue0b4 [1d2021]\ue0b4"
+
+# Inactive tabs start from an even share of the columns, the active tab has
+# the rest, and what it leaves goes back to them, evenly: of thirteen tabs in
+# 200 columns the fifth, which its share cut to 14, has its label and its
+# whole title in 23.
+[pref.tab_bar_shape.targets.kitty_strip_share]
+target = "kitty_tabs"
+key = "strip_long_tabs"
+accumulate = true
+want_any = "5 50-72"
+
+# A tab that is its index alone has a cell of air each side, so a run of
+# shells at their prompts is not a row of bare digits: the probe's twelfth is
+# six columns of the 200. Where the strip has no two columns for it the air
+# goes and the tab keeps its four: of thirteen in 72 columns. A run's label
+# is kept before the air: the first of two such tabs has its label and no air
+# in ten columns.
+[pref.tab_bar_shape.targets.kitty_strip_air]
+target = "kitty_tabs"
+key = "strip_long_tabs"
+accumulate = true
+want_any = "12 156-161"
+
+[pref.tab_bar_shape.targets.kitty_strip_air_yields]
+target = "kitty_tabs"
+key = "strip_crowded_tabs"
+accumulate = true
+want_any = "12 62-65"
+
+[pref.tab_bar_shape.targets.kitty_strip_air_label]
+target = "kitty_tabs"
+key = "strip_bare"
+accumulate = true
+want_any_contain = "\ue0b6\ue0b6beta\ue0b4 1 "
+
+[pref.tab_identity.targets.kitty_strip_label]
+target = "kitty_tabs"
+key = "strip_fill"
+accumulate = true
+want_any_contain = "[1d2021]\ue0b6[32302f]\ue0b6[98971a]alpha[32302f]\ue0b4"
+
+# A label is the directory's name as kitty places it: an accent of two code
+# points one cell, an escape no cell at all.
+[pref.tab_identity.targets.kitty_strip_label_odd]
+target = "kitty_tabs"
+key = "strip_odd"
+accumulate = true
+want_any_contain = "\ue0b6cafe\u0301[31m\ue0b4"
+
+# And it is cut to twelve cells.
+[pref.tab_identity.targets.kitty_strip_label_cap]
+target = "kitty_tabs"
+key = "strip_named"
+accumulate = true
+want_any_contain = "\ue0b6plumage-dev\u2026\ue0b4"
+
+# With columns too few for both, the label gives way and the title stays:
+# the first of thirteen tabs in 84 columns follows the strip's end directly.
+[pref.tab_identity.targets.kitty_strip_label_yields]
+target = "kitty_tabs"
+key = "strip_deck"
+accumulate = true
+want_any_contain = "\ue0b6 1 shell  2"
+
+# An inactive tab's title is drawn at five cells or whole, never shorter: two
+# letters and an ellipsis name nothing, and its columns go to a tab that can
+# use them. Of nine tabs in 100 columns the fourth, whose share held `del…`,
+# is its index and its mark, and the seventh is cut between its wide
+# characters. The active tab's own title is cut as far as three.
+[pref.tab_primary_line.targets.kitty_strip_floor]
+target = "kitty_tabs"
+key = "strip_shared"
+accumulate = true
+want_any_contain = " 3 \uf071 tests  4 \uf00c  5 S  6 shell  7 \u65e5\u672c\u8a9e \u2026"
+
+[pref.tab_identity.targets.kitty_strip_thread]
+target = "kitty_tabs"
+key = "strip_ink"
+accumulate = true
+want_any_contain = "{98971a}2 "
 
 [pref.tab_bar_shape.targets.kitty_scroll]
 target = "kitty"
@@ -1337,7 +2804,7 @@ evidence = "kitty draws a vertical bar's tabs from the first and stops at the on
 target = "kitty"
 state = "unreachable"
 recheck = "manual"
-evidence = "kitty resizes a horizontal bar's screen to one line (layout, tab_bar.py at 0.51.1) and reads tab_title_max_lines for a vertical bar only, so a pill cannot carry the card's second row."
+evidence = "kitty resizes a horizontal bar's screen to one line (layout, tab_bar.py at 0.51.1) and reads tab_title_max_lines for a vertical bar only, so a strip's tab cannot carry a second row."
 
 # ── Gates: switches that decide whether a value applies at all ────────────────
 # A row here pins a switch that decides whether a value asserted elsewhere
@@ -1347,6 +2814,29 @@ evidence = "kitty resizes a horizontal bar's screen to one line (layout, tab_bar
 [pref.gates]
 value = "the switches that make other asserted values effective"
 why = "A value the application is configured to ignore is not a preference that holds."
+
+# The tab bar's drawer is code that imports kitty's own, which an upgrade can
+# move where it cannot move a setting, and kitty then draws its fade bar and
+# logs to nowhere. So the installed kitty is asked for what the probe's
+# stand-ins answer in its place, as each is used: every name of kitty's the
+# drawer, the probe and this Mac's helpers beside the drawer import, every
+# attribute the drawer reads of a stand-in, every option the drawer reads or
+# the probe sets, what the helpers are listed reading, and every status
+# glyph the drawer colours by. And the functions of kitty's whose behaviour
+# the probe copies are fingerprinted, so a kitty that changes one fails here
+# until the copy is read against it again (docs/maintenance.md,
+# § "After a kitty upgrade").
+[pref.gates.targets.kitty_tabs_reaches]
+target = "kitty_tabs"
+key = "reaches"
+accumulate = true
+want_all_contain = " found"
+
+[pref.gates.targets.kitty_tabs_copies]
+target = "kitty_tabs"
+key = "reaches"
+accumulate = true
+want_any = "copies 4aacfc5e2a9274e5 found"
 
 # wrap_guides is an array Zed will happily keep and not render.
 [pref.gates.targets.zed]
@@ -3118,27 +4608,39 @@ key = "block3"
 want = "protocol file; mime inode/executable; action launch --type=background subl -- ${FILE_PATH}"
 
 # A compiler's or test runner's path:line is plain text; this makes it a link.
-# The extension must start with a letter, so an IP:port stays text. kitty
-# tries every detect_url_regex line, so the row asks for this one among them.
+# The extension must start with a letter, so an IP:port stays text, and a
+# path holds `+` and `@` and may start with `@`, which a diff writes only
+# before a space, but not with `+` or `-`, a diff's markers. kitty tries
+# every detect_url_regex line, so the row asks for this one among them.
 [pref.hyperlink_actions.targets.kitty_file_reference]
 target = "kitty"
 key = "detect_url_regex"
 accumulate = true
-want_any = '[[:alnum:]_./-]+\.[[:alpha:]][[:alnum:]]*:[0-9]+(:[0-9]+)?'
+want_any = '[[:alnum:]_./@][[:alnum:]_./+@-]*\.[[:alpha:]][[:alnum:]]*:[0-9]+(:[0-9]+)?'
 
-# What a click on that link does. --cwd=current starts subl in the clicked
-# window's directory, where a relative path from a tool run there resolves.
+# What a click on that link does. --cwd=last_reported starts subl in the
+# directory the clicked window's shell last reported, where a relative path
+# from a tool run there resolves. --cwd=current is the newest foreground
+# process's: in a Claude Code tab, a helper's cache.
 [pref.hyperlink_actions.targets.kitty_file_reference_editor]
 target = "kitty_open_action_blocks"
 key = "block4"
-want = 'url ^[\w./-]+\.[A-Za-z]\w*:\d+(:\d+)?$; action launch --type=background --cwd=current subl -- ${URL}'
+want = 'url ^[\w./@][\w./+@-]*\.[A-Za-z]\w*:\d+(:\d+)?$; action launch --type=background --cwd=last_reported subl -- ${URL}'
+
+# The Kotlin compiler's `e: file:///…/Foo.kt:12:5`: kitty finds a file:// URL
+# before any detect_url_regex, and hands its :line:column over as part of the
+# path, so no other entry matches it.
+[pref.hyperlink_actions.targets.kitty_file_url_line_editor]
+target = "kitty_open_action_blocks"
+key = "block5"
+want = 'url ^file://.*:\d+(:\d+)?$; action launch --type=background subl -- ${FILE_PATH}'
 
 # LAST, and that is the whole of its correctness — specifically behind the
 # fragment entry, which tests no mime, so a text file's `#line` link matches
 # both and text-first would drop the line number.
 [pref.hyperlink_actions.targets.kitty_text_editor]
 target = "kitty_open_action_blocks"
-key = "block5"
+key = "block6"
 want = "protocol file; mime text/*; action launch --type=background subl -- ${FILE_PATH}"
 
 # The why's "stays with the platform default": a link no open-actions entry

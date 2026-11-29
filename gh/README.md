@@ -49,13 +49,13 @@ The installer names each it did not find.
 The plan, writing nothing:
 
 ```sh
-curl -fsSL https://raw.githubusercontent.com/gati3478/preen/v3.0.3/gh/install.sh | bash -s -- --dry-run
+curl -fsSL https://raw.githubusercontent.com/gati3478/preen/v3.1.0/gh/install.sh | bash -s -- --dry-run
 ```
 
 To install:
 
 ```sh
-curl -fsSL https://raw.githubusercontent.com/gati3478/preen/v3.0.3/gh/install.sh | bash
+curl -fsSL https://raw.githubusercontent.com/gati3478/preen/v3.1.0/gh/install.sh | bash
 ```
 
 Or from a clone, `./gh/install.sh`. It asks nothing. The plan for an empty
@@ -87,7 +87,9 @@ Every refusal comes before the first write, and a dry run makes each one but
 a missing gh; among them those under What it takes over, a symlinked
 `~/.config` or `~/.config/gh`, a directory the run cannot write, a
 `config.yml` it cannot write where a key differs, and a `config.yml` or
-`hosts.yml` gh cannot read — bad YAML, say — in gh's own words.
+`hosts.yml` gh cannot read — bad YAML, say — in gh's own words. Only a
+write the system then fails, to a file flagged immutable say, stops a run
+part way.
 
 ## Updating
 

@@ -1,4 +1,8 @@
 #!/usr/bin/env bash
+{ # The run is one command: bash reads to its closing brace, the script's
+# last line, before it runs any of it, so a download cut anywhere past this
+# line fails and runs nothing. Read from a pipe a line at a time, a script cut
+# before its last write left the run half done, and exit 0.
 usage() { cat <<'EOF'
 usage: ./editor/zed/install.sh [--dry-run]
 
@@ -14,7 +18,7 @@ whole. Copies, never symlinks, and nothing here points back at this repo
 afterwards: a setting of yours belongs in your settings.json.
 
   from a clone:    ./editor/zed/install.sh [flags]
-  from the mirror: curl -fsSL https://raw.githubusercontent.com/gati3478/preen/v3.0.3/editor/zed/install.sh | bash
+  from the mirror: curl -fsSL https://raw.githubusercontent.com/gati3478/preen/v3.1.0/editor/zed/install.sh | bash
 
 There is nothing to ask, so nothing is asked.
 
@@ -29,7 +33,9 @@ nothing. Every refusal comes before the first write; among them: a
 symlinked ~/.config or
 ~/.config/zed, or one the run can neither write into nor create; and, on
 Linux and FreeBSD, an XDG_CONFIG_HOME that names a directory other than
-~/.config, where Zed then reads its config. A global_settings.json linked
+~/.config, where Zed then reads its config. Only a write the system then
+fails, to a file flagged immutable say, stops a run part way. A
+global_settings.json linked
 into a clone of the whole setup already has this config, and the run says so
 and writes nothing.
 
@@ -63,7 +69,7 @@ done
 # otherwise fetched from the mirror exactly as the configs are — same trust,
 # same mechanism — and checked for its marker line before it is sourced.
 PIECE="editor/zed"   # this piece's path under the mirror root
-PREEN_REF=v3.0.3   # this installer's release: the tag it fetches from, and the helper's marker
+PREEN_REF=v3.1.0   # this installer's release: the tag it fetches from, and the helper's marker
 # A slash ending an override would double the one joined after it, and leave
 # a root taken from it a level too deep.
 trim_slash() { printf '%s' "$1" | sed 's#/*$##'; }   # trim_slash <url> → it with any trailing slash dropped
@@ -224,3 +230,4 @@ case "$tasks_state:$keymap_state" in
   *) echo "tasks.json: yours, left as it is, so alt-g spawns a task only where yours, or a project's .zed/tasks.json, has one labelled lazygit — these tasks are in $ORIGIN/tasks.json, to copy into yours." ;;
 esac
 echo "Next: open Zed — one already running reads global_settings.json again when it changes."
+}

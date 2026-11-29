@@ -1,4 +1,8 @@
 #!/usr/bin/env bash
+{ # The run is one command: bash reads to its closing brace, the script's
+# last line, before it runs any of it, so a download cut anywhere past this
+# line fails and runs nothing. Read from a pipe a line at a time, a script cut
+# before its last write left the run half done, and exit 0.
 usage() { cat <<'EOF'
 usage: ./prompt/install.sh [--with-starship | --no-starship]
                            [--account-label NAME | --no-account] [--dry-run]
@@ -11,7 +15,7 @@ alone. Copies, never symlinks, and nothing here points back at this repo
 afterwards.
 
   from a clone:    ./prompt/install.sh [flags]
-  from the mirror: curl -fsSL https://raw.githubusercontent.com/gati3478/preen/v3.0.3/prompt/install.sh | bash -s -- [flags]
+  from the mirror: curl -fsSL https://raw.githubusercontent.com/gati3478/preen/v3.1.0/prompt/install.sh | bash -s -- [flags]
 
 It asks two questions when it has a terminal to ask on and a cship it can
 use. The first two flag pairs below answer one each; with both answered it
@@ -24,11 +28,12 @@ with no backup, and anything else is overwritten only after a timestamped
 backup beside it. A statusLine entry that runs anything but cship is left
 alone. A re-run with nothing changed rewrites nothing. Every refusal comes
 before the first write; a
-symlinked ~/.config is one. A symlinked ~/.claude or settings.json is written
-through, as Claude Code writes through it, and the plan names where. After the
-whole setup, whose configs are links into its clone, this leaves those links
-as they are, so the account module can be labelled but not hidden, and wires
-settings.json, which the setup does not.
+symlinked ~/.config is one. Only a write the system then fails, to a file
+flagged immutable say, stops a run part way. A symlinked ~/.claude or
+settings.json is written through, as Claude Code writes through it, and the
+plan names where. After the whole setup, whose configs are links into its
+clone, this leaves those links as they are, so the account module can be
+labelled but not hidden, and wires settings.json, which the setup does not.
 Refuses to run as root.
 
   --with-starship | --no-starship       take starship.toml too — this REPLACES
@@ -90,7 +95,7 @@ done
 # otherwise fetched from the mirror exactly as the configs are — same trust,
 # same mechanism — and checked for its marker line before it is sourced.
 PIECE="prompt"   # this piece's path under the mirror root
-PREEN_REF=v3.0.3   # this installer's release: the tag it fetches from, and the helper's marker
+PREEN_REF=v3.1.0   # this installer's release: the tag it fetches from, and the helper's marker
 # A slash ending an override would double the one joined after it, and leave
 # a root taken from it a level too deep.
 trim_slash() { printf '%s' "$1" | sed 's#/*$##'; }   # trim_slash <url> → it with any trailing slash dropped
@@ -527,3 +532,4 @@ esac
 echo "settings.json   $wired"
 echo
 echo "Next: start claude. The statusline appears after the first response. Icons need a Nerd Font in the terminal."
+}

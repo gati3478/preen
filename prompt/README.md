@@ -45,13 +45,13 @@ prints without cship too, or with one below the floor, beside the two ways
 to install it.
 
 ```sh
-curl -fsSL https://raw.githubusercontent.com/gati3478/preen/v3.0.3/prompt/install.sh | bash -s -- --dry-run
+curl -fsSL https://raw.githubusercontent.com/gati3478/preen/v3.1.0/prompt/install.sh | bash -s -- --dry-run
 ```
 
 Then the install, one line, no clone:
 
 ```sh
-curl -fsSL https://raw.githubusercontent.com/gati3478/preen/v3.0.3/prompt/install.sh | bash
+curl -fsSL https://raw.githubusercontent.com/gati3478/preen/v3.1.0/prompt/install.sh | bash
 ```
 
 Or from a clone, `./prompt/install.sh`; `--help` is its manual. It
@@ -78,17 +78,18 @@ Or from a clone, `./prompt/install.sh`; `--help` is its manual. It
    (on a Mac, `xcode-select --install`), another tool's entry — the exact
    entry to paste is printed.
 
-Every refusal comes before the first write, so a stopped run has changed
+Every refusal comes before the first write, so a refused run has changed
 nothing, and a dry run makes each one but cship's: among them a run as root,
 a `settings.json` that is not a JSON object, and a symlinked `~/.config`,
-which would put the copies wherever it points.
+which would put the copies wherever it points. Only a write the system then
+fails, to a file flagged immutable say, stops a run part way.
 
 Under a pipe the questions still reach you through the terminal. Each flag
 answers one; with both answered nothing is asked, and with no terminal the
 defaults are taken — `starship.toml` left alone, the account module hidden:
 
 ```sh
-curl -fsSL https://raw.githubusercontent.com/gati3478/preen/v3.0.3/prompt/install.sh | bash -s -- --with-starship --account-label personal
+curl -fsSL https://raw.githubusercontent.com/gati3478/preen/v3.1.0/prompt/install.sh | bash -s -- --with-starship --account-label personal
 ./prompt/install.sh --no-starship --no-account
 ```
 

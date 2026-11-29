@@ -1,4 +1,8 @@
 #!/usr/bin/env bash
+{ # The run is one command: bash reads to its closing brace, the script's
+# last line, before it runs any of it, so a download cut anywhere past this
+# line fails and runs nothing. Read from a pipe a line at a time, a script cut
+# before its last write left the run half done, and exit 0.
 usage() { cat <<'EOF'
 usage: ./shell/install.sh [--dry-run]
 
@@ -29,7 +33,7 @@ copied zshenv sets it, naming ~/.config/ripgrep/config, only where it is
 unset and that file is there. ~/.zprofile is never touched.
 
   from a clone:    ./shell/install.sh [flags]
-  from the mirror: curl -fsSL https://raw.githubusercontent.com/gati3478/preen/v3.0.3/shell/install.sh | bash
+  from the mirror: curl -fsSL https://raw.githubusercontent.com/gati3478/preen/v3.1.0/shell/install.sh | bash
 
 There is nothing to ask, so nothing is asked.
 
@@ -56,9 +60,10 @@ of them that lacks its line and cannot be read and appended to; a zsh file
 that would carry the appended line into its last command — its last line
 ends in a backslash, or its last command in &&, || or a pipe — or ends
 inside a here-document, or that zsh cannot parse; and a zsh that gives no
-answer, or a ZDOTDIR that is not an absolute path. A .zshrc, .zshenv or
-~/.inputrc linked into a clone of the whole setup already has this config,
-and the run says so and writes nothing.
+answer, or a ZDOTDIR that is not an absolute path. Only a write the system
+then fails, to a file flagged immutable say, stops a run part way. A .zshrc,
+.zshenv or ~/.inputrc linked into a clone of the whole setup already has this
+config, and the run says so and writes nothing.
 
   --dry-run   print what the run would touch and stop, having written nothing
   -h, --help  print this and exit
@@ -90,7 +95,7 @@ done
 # otherwise fetched from the mirror exactly as the configs are — same trust,
 # same mechanism — and checked for its marker line before it is sourced.
 PIECE="shell"   # this piece's path under the mirror root
-PREEN_REF=v3.0.3   # this installer's release: the tag it fetches from, and the helper's marker
+PREEN_REF=v3.1.0   # this installer's release: the tag it fetches from, and the helper's marker
 # A slash ending an override would double the one joined after it, and leave
 # a root taken from it a level too deep.
 trim_slash() { printf '%s' "$1" | sed 's#/*$##'; }   # trim_slash <url> → it with any trailing slash dropped
@@ -498,3 +503,4 @@ append_line_once "$ZSHRC" "$ZSHRC_LINE"
 
 echo
 echo "Next: open a new terminal tab, or run exec zsh in the one you have."
+}

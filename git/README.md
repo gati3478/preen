@@ -70,13 +70,13 @@ The installer names each it did not find.
 The plan, writing nothing:
 
 ```sh
-curl -fsSL https://raw.githubusercontent.com/gati3478/preen/v3.0.3/git/install.sh | bash -s -- --dry-run
+curl -fsSL https://raw.githubusercontent.com/gati3478/preen/v3.1.0/git/install.sh | bash -s -- --dry-run
 ```
 
 To install:
 
 ```sh
-curl -fsSL https://raw.githubusercontent.com/gati3478/preen/v3.0.3/git/install.sh | bash
+curl -fsSL https://raw.githubusercontent.com/gati3478/preen/v3.1.0/git/install.sh | bash
 ```
 
 Or from a clone, `./git/install.sh`. It asks nothing. The plan for an empty
@@ -124,7 +124,8 @@ line of its own, after a value ending in a backslash, say; and a
 `~/.gitconfig.local` that is or links to that file or the copy, or, where
 git can be asked, includes one. git's read runs nothing in the file:
 `git config -f <file> --no-includes --list`, with no system or global
-config.
+config. Only a write the system then fails, to a file flagged immutable
+say, stops a run part way.
 
 ## Updating
 

@@ -92,13 +92,13 @@ The installer names Zed and lazygit, found or not, and runs neither.
 The plan, writing nothing:
 
 ```sh
-curl -fsSL https://raw.githubusercontent.com/gati3478/preen/v3.0.3/editor/zed/install.sh | bash -s -- --dry-run
+curl -fsSL https://raw.githubusercontent.com/gati3478/preen/v3.1.0/editor/zed/install.sh | bash -s -- --dry-run
 ```
 
 To install:
 
 ```sh
-curl -fsSL https://raw.githubusercontent.com/gati3478/preen/v3.0.3/editor/zed/install.sh | bash
+curl -fsSL https://raw.githubusercontent.com/gati3478/preen/v3.1.0/editor/zed/install.sh | bash
 ```
 
 Or from a clone, `./editor/zed/install.sh`. It asks nothing. The plan for an
@@ -134,6 +134,8 @@ A re-run with nothing changed rewrites nothing and takes no backup.
 
 Every refusal comes before the first write, and a dry run makes each one;
 among them those under What it takes over, and an unwritable directory.
+Only a write the system then fails, to a file flagged immutable say, stops
+a run part way.
 
 ## Updating
 

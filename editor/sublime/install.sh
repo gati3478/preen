@@ -1,4 +1,8 @@
 #!/usr/bin/env bash
+{ # The run is one command: bash reads to its closing brace, the script's
+# last line, before it runs any of it, so a download cut anywhere past this
+# line fails and runs nothing. Read from a pipe a line at a time, a script cut
+# before its last write left the run half done, and exit 0.
 usage() { cat <<'EOF'
 usage: ./editor/sublime/install.sh [--dry-run]
 
@@ -15,7 +19,7 @@ you keep your own settings, is never read or written. Copies, never
 symlinks, and nothing here points back at this repo afterwards.
 
   from a clone:    ./editor/sublime/install.sh [flags]
-  from the mirror: curl -fsSL https://raw.githubusercontent.com/gati3478/preen/v3.0.3/editor/sublime/install.sh | bash
+  from the mirror: curl -fsSL https://raw.githubusercontent.com/gati3478/preen/v3.1.0/editor/sublime/install.sh | bash
 
 There is nothing to ask, so nothing is asked.
 
@@ -32,7 +36,9 @@ yours belongs in Packages/User. Every refusal comes before the first write;
 among them: a symlinked directory between ~ and Packages/preen, or
 one that is not a directory, or that the run can neither write into nor
 create; on Linux, an XDG_CONFIG_HOME that names a directory other than
-~/.config; a system other than macOS or Linux. A file linked into a clone
+~/.config; a system other than macOS or Linux. Only a write the system then
+fails, to a file flagged immutable say, stops a run part way. A file linked
+into a clone
 of the whole setup already is this config, and the run leaves it as it is
 and says so.
 
@@ -66,7 +72,7 @@ done
 # otherwise fetched from the mirror exactly as the config is — same trust,
 # same mechanism — and checked for its marker line before it is sourced.
 PIECE="editor/sublime"   # this piece's path under the mirror root
-PREEN_REF=v3.0.3   # this installer's release: the tag it fetches from, and the helper's marker
+PREEN_REF=v3.1.0   # this installer's release: the tag it fetches from, and the helper's marker
 # A slash ending an override would double the one joined after it, and leave
 # a root taken from it a level too deep.
 trim_slash() { printf '%s' "$1" | sed 's#/*$##'; }   # trim_slash <url> → it with any trailing slash dropped
@@ -275,3 +281,4 @@ done
 echo
 echo "Sublime reads this package beneath Packages/User: a key set in $(short "$PACKAGES/User") wins over the same key here, and a key whose value is an object is replaced whole, not merged."
 echo "Next: start Sublime Text, which reads the package from $(short "$PREEN_DIR")."
+}

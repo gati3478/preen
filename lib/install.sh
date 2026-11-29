@@ -20,7 +20,7 @@
 # so nothing may join it.
 #
 # shellcheck disable=SC2034  # PREEN_INSTALL_LIB, INTERACTIVE and ORIGIN are read by the caller that sources this, which shellcheck cannot see from here
-PREEN_INSTALL_LIB=v3.0.3
+PREEN_INSTALL_LIB=v3.1.0
 
 STAMP="$(date +%Y%m%d-%H%M%S)"   # one per run, so a run's backups sort together
 SHIPPED=""   # lib/shipped's path, once locate_sources has set it: in the clone, or where ours() fetches it to
@@ -279,7 +279,7 @@ outcome_words() { # outcome_words <outcome> → the plan's words for it
 # overwrite whatever it points at, a repo of yours say.
 place_outcome() { # place_outcome <materialised file> <destination> [its path in the mirror] → what place will do: copied, unchanged, updated or replaced
   if ! there "$2"; then echo copied
-  elif [ ! -L "$2" ] && cmp -s "$1" "$2"; then echo unchanged
+  elif [ ! -L "$2" ] && cmp -s "$1" "$2" 2>/dev/null; then echo unchanged
   elif ours "$2" "${3:-}"; then echo updated
   else echo replaced
   fi
@@ -324,7 +324,7 @@ copy_into() { # copy_into <file> <destination> [its path in the mirror] — plac
 # clone of the whole setup.
 if_absent_outcome() { # if_absent_outcome <file> <destination> [its path in the mirror] → what copy_if_absent will do: copied, unchanged, updated, or kept-yours, kept-setup, kept-linked or kept-unwritable, each left alone
   if ! there "$2"; then echo copied
-  elif [ ! -L "$2" ] && cmp -s "$1" "$2"; then echo unchanged
+  elif [ ! -L "$2" ] && cmp -s "$1" "$2" 2>/dev/null; then echo unchanged
   elif ours "$2" "${3:-}"; then
     if [ -L "$(dirname "$2")" ]; then echo kept-linked
     elif [ -w "$(dirname "$2")" ]; then echo updated

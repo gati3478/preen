@@ -1,4 +1,8 @@
 #!/usr/bin/env bash
+{ # The run is one command: bash reads to its closing brace, the script's
+# last line, before it runs any of it, so a download cut anywhere past this
+# line fails and runs nothing. Read from a pipe a line at a time, a script cut
+# before its last write left the run half done, and exit 0.
 usage() { cat <<'EOF'
 usage: ./macos/apply.sh [--dry-run]
 
@@ -292,3 +296,4 @@ if [ "$appearance" = yes ]; then
 fi
 echo "applied — sh $(printf '%q' "$SNAP") puts back what changed"
 if [ "$trackpad" = yes ]; then echo "trackpad changes take effect at the next login, and so does putting them back"; fi
+}

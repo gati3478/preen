@@ -1,4 +1,8 @@
 #!/usr/bin/env bash
+{ # The run is one command: bash reads to its closing brace, the script's
+# last line, before it runs any of it, so a download cut anywhere past this
+# line fails and runs nothing. Read from a pipe a line at a time, a script cut
+# before its last write left the run half done, and exit 0.
 usage() { cat <<'EOF'
 usage: ./git/install.sh [--dry-run]
 
@@ -18,7 +22,7 @@ never symlinks, and nothing here points back at this repo afterwards.
 there, or an earlier copy this setup shipped is.
 
   from a clone:    ./git/install.sh [flags]
-  from the mirror: curl -fsSL https://raw.githubusercontent.com/gati3478/preen/v3.0.3/git/install.sh | bash
+  from the mirror: curl -fsSL https://raw.githubusercontent.com/gati3478/preen/v3.1.0/git/install.sh | bash
 
 There is nothing to ask, so nothing is asked.
 
@@ -41,8 +45,9 @@ the run can read and append to, or locked by a git writing it; a
 loop, or is not a file; and where git can be asked, a ~/.gitconfig.local
 that includes either, or a file git cannot read, or one that would read the
 appended line as part of the line above it — where it cannot, a last line
-ending in a backslash. A file linked into a clone of the whole setup
-already has this config, and the run says so and writes nothing.
+ending in a backslash. Only a write the system then fails, to a file flagged
+immutable say, stops a run part way. A file linked into a clone of the whole
+setup already has this config, and the run says so and writes nothing.
 
   --dry-run   print what the run would touch and stop, having written nothing
   -h, --help  print this and exit
@@ -74,7 +79,7 @@ done
 # otherwise fetched from the mirror exactly as the config is — same trust,
 # same mechanism — and checked for its marker line before it is sourced.
 PIECE="git"   # this piece's path under the mirror root
-PREEN_REF=v3.0.3   # this installer's release: the tag it fetches from, and the helper's marker
+PREEN_REF=v3.1.0   # this installer's release: the tag it fetches from, and the helper's marker
 # A slash ending an override would double the one joined after it, and leave
 # a root taken from it a level too deep.
 trim_slash() { printf '%s' "$1" | sed 's#/*$##'; }   # trim_slash <url> → it with any trailing slash dropped
@@ -392,3 +397,4 @@ append_line_once "$TARGET" "$LINE"
 
 echo
 echo "Next: nothing to restart — git reads the line on its next command, and git config --show-origin --get pull.rebase names the file a value comes from."
+}

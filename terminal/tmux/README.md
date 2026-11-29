@@ -90,13 +90,13 @@ The installer names each it did not find.
 The plan, writing nothing:
 
 ```sh
-curl -fsSL https://raw.githubusercontent.com/gati3478/preen/v3.0.3/terminal/tmux/install.sh | bash -s -- --dry-run
+curl -fsSL https://raw.githubusercontent.com/gati3478/preen/v3.1.0/terminal/tmux/install.sh | bash -s -- --dry-run
 ```
 
 To install:
 
 ```sh
-curl -fsSL https://raw.githubusercontent.com/gati3478/preen/v3.0.3/terminal/tmux/install.sh | bash
+curl -fsSL https://raw.githubusercontent.com/gati3478/preen/v3.1.0/terminal/tmux/install.sh | bash
 ```
 
 Or from a clone, `./terminal/tmux/install.sh`. It asks nothing. The plan for
@@ -137,7 +137,8 @@ line as a command of its own: one whose last line ends in a backslash, or,
 where tmux is installed, one tmux cannot parse, which it reads none of now,
 or one whose open quote would take the line into a command above. That parse
 runs nothing in the file: `source-file -n`, on a server of the run's own,
-stopped when the run ends.
+stopped when the run ends. Only a write the system then fails, to a file
+flagged immutable say, stops a run part way.
 
 ## Updating
 

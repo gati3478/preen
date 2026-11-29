@@ -1,4 +1,8 @@
 #!/usr/bin/env bash
+{ # The run is one command: bash reads to its closing brace, the script's
+# last line, before it runs any of it, so a download cut anywhere past this
+# line fails and runs nothing. Read from a pipe a line at a time, a script cut
+# before its last write left the copies on disk, no include line, and exit 0.
 usage() { cat <<'EOF'
 usage: ./terminal/kitty/install.sh [--dry-run]
 
@@ -15,7 +19,7 @@ and if you have no kitty.conf yet it becomes that line alone. Copies, never
 symlinks, and nothing here points back at this repo afterwards.
 
   from a clone:    ./terminal/kitty/install.sh [flags]
-  from the mirror: curl -fsSL https://raw.githubusercontent.com/gati3478/preen/v3.0.3/terminal/kitty/install.sh | bash
+  from the mirror: curl -fsSL https://raw.githubusercontent.com/gati3478/preen/v3.1.0/terminal/kitty/install.sh | bash
 
 There is nothing to ask, so nothing is asked.
 
@@ -39,8 +43,14 @@ nothing changed rewrites nothing. Every refusal comes before the first
 write; among them, a symlinked ~/.config, ~/.config/kitty or preen/ is
 refused, or ~/.config/bat when bat's config would be copied, and so is a
 symlinked kitty.conf whose target lacks the line, which belongs in the
-target. A kitty.conf linked into a clone of the whole setup already has this
-config, and the run says so and writes nothing.
+target, and a shell whose kitty reads, or would read, a config other than
+~/.config/kitty's: KITTY_CONFIG_DIRECTORY naming another directory or a
+relative one, a relative XDG_CONFIG_HOME or a kitty.conf found under one,
+or, where ~/.config/kitty holds none, under ~/Library/Preferences on macOS
+or an XDG_CONFIG_DIRS entry. Only a write the system then fails, to a file
+flagged immutable say, stops a run part way, before its include line. A
+kitty.conf linked into a clone of the whole setup already has this config,
+and the run says so and writes nothing.
 
   --dry-run   print what the run would touch and stop, having written nothing
   -h, --help  print this and exit
@@ -72,7 +82,7 @@ done
 # otherwise fetched from the mirror exactly as the configs are — same trust,
 # same mechanism — and checked for its marker line before it is sourced.
 PIECE="terminal/kitty"   # this piece's path under the mirror root
-PREEN_REF=v3.0.3   # this installer's release: the tag it fetches from, and the helper's marker
+PREEN_REF=v3.1.0   # this installer's release: the tag it fetches from, and the helper's marker
 # A slash ending an override would double the one joined after it, and leave
 # a root taken from it a level too deep.
 trim_slash() { printf '%s' "$1" | sed 's#/*$##'; }   # trim_slash <url> → it with any trailing slash dropped
@@ -118,6 +128,55 @@ KITTY_DIR="$CONFIG_HOME/kitty"
 PREEN_DIR="$KITTY_DIR/preen"
 KITTY_CONF="$KITTY_DIR/kitty.conf"
 INCLUDE_LINE="include preen/kitty.conf"
+# Where the kitty this shell starts reads its config, by get_config_dir
+# (launcher/utils.h at 0.51.1): KITTY_CONFIG_DIRECTORY when set; else the
+# first of XDG_CONFIG_HOME, ~/.config, ~/Library/Preferences on macOS and
+# each XDG_CONFIG_DIRS entry whose kitty/kitty.conf is there and kitty/
+# writable; else XDG_CONFIG_HOME's kitty/, or ~/.config's. kitty expands a
+# leading ~, reads a relative path against the directory it starts in, and
+# takes . and .. by the letters.
+kitty_path() { # kitty_path <path> → it as kitty makes it absolute, started here
+  local p="$1"
+  case "$p" in \~|\~/*) p="$HOME${p#\~}" ;; esac
+  case "$p" in /*) ;; *) p="$PWD/$p" ;; esac
+  printf '%s\n' "$p" | LC_ALL=C awk -F/ '{
+    k = 0
+    for (i = 1; i <= NF; i++) if ($i == "..") { if (k) k-- } else if ($i != "" && $i != ".") t[++k] = $i
+    out = ""; for (i = 1; i <= k; i++) out = out "/" t[i]
+    print (out == "" ? "/" : out)
+  }'
+}
+# shellcheck disable=SC2088  # each ~ is kitty's to expand, through kitty_path
+kitty_conf_dir() ( # kitty_conf_dir [a directory to count as holding a writable kitty.conf] → the directory kitty reads its config from, KITTY_CONFIG_DIRECTORY aside
+  set -f; IFS=:
+  mac=""; [ "$(uname -s)" != Darwin ] || mac="~/Library/Preferences"
+  for d in "${XDG_CONFIG_HOME:-}" "~/.config" ${mac:+"$mac"} ${XDG_CONFIG_DIRS:-}; do
+    [ -n "$d" ] || continue
+    d="$(kitty_path "$d/kitty")"
+    if [ "$d" = "${1:-}" ] || { [ -e "$d/kitty.conf" ] && [ -w "$d" ]; }; then echo "$d"; exit 0; fi
+  done
+  kitty_path "${XDG_CONFIG_HOME:-$HOME/.config}/kitty"
+)
+here="$(kitty_path "$KITTY_DIR")"
+if [ -n "${KITTY_CONFIG_DIRECTORY:-}" ]; then
+  case "$KITTY_CONFIG_DIRECTORY" in
+    /*|\~|\~/*) ;;
+    *) die "KITTY_CONFIG_DIRECTORY is '$KITTY_CONFIG_DIRECTORY', which kitty reads against the directory it starts in, so this run cannot know it is ~/.config/kitty. Nothing was changed." ;;
+  esac
+  [ "$(kitty_path "$KITTY_CONFIG_DIRECTORY")" = "$here" ] \
+    || die "KITTY_CONFIG_DIRECTORY is '$KITTY_CONFIG_DIRECTORY', not $here, so kitty reads its config there, and this run knows only ~/.config/kitty. Nothing was changed."
+elif case "${XDG_CONFIG_HOME:-/}" in /*|\~|\~/*) false ;; *) true ;; esac; then
+  die "XDG_CONFIG_HOME is '$XDG_CONFIG_HOME', which kitty reads against the directory it starts in, so this run cannot know where kitty reads its config. Nothing was changed."
+# With the kitty.conf this run leaves in ~/.config/kitty, only an
+# XDG_CONFIG_HOME's comes before it.
+elif [ "$(kitty_conf_dir "$here")" != "$here" ]; then
+  die "XDG_CONFIG_HOME is '$XDG_CONFIG_HOME', not ${here%/kitty}, where kitty finds a kitty.conf and reads its config, and this run knows only ~/.config/kitty. Nothing was changed."
+else
+  # Until then, one kitty reads further on would stop applying, unsaid.
+  now="$(kitty_conf_dir)"
+  [ "$now" = "$here" ] || [ ! -e "$now/kitty.conf" ] \
+    || die "kitty reads its config from $(short "$now"), and a kitty.conf this run makes in ~/.config/kitty would come first, leaving that one unread. Nothing was changed."
+fi
 # Read by kitty from the config directory ROOT under these exact names —
 # measured for open-actions.conf, a bytecode constant for mime.types, the
 # kitten's documented path for choose-files.conf, and for tab_bar.py the one
@@ -402,4 +461,5 @@ copy_if_absent_into "$SRC_ROOT/terminal/bat/config" "$BAT_CONF" terminal/bat/con
 append_line_once "$KITTY_CONF" "$INCLUDE_LINE"
 
 echo
-echo "Next: open a new kitty window, or reload the config with ctrl+cmd+, in the one you have."
+echo "Next: reload the config twice with ctrl+cmd+, (a kitty that drew the old tab bar draws it through the first), or quit kitty and open it again."
+}

@@ -7,7 +7,8 @@ run every assertion.
   --spec-files       print the spec files it reads; exit 3 when there are none
   --validate-spec    check the spec's structure only, never live config
   --prove            empty a COPY of each text-read target and require every
-                     row it feeds to go red
+                     row it feeds to go red, a tab bar drawer's rows also on
+                     kitty's own drawer
   --read TARGET KEY  read one live value (debugging)
   -h, --help         print this and exit
 
@@ -2813,12 +2814,14 @@ def read_kittytabs(path, key, accumulate=False, **_opts):
 
     `path` is the deployed tab_bar.py. One `kitty +runpy` per process runs
     kitty-tabs-probe.py on it, which draws a fixed set of tabs with kitty's
-    own Screen and the kitty.conf beside the drawer, and answers with the
-    rows of text of each form: `cards`, `panel` and `lines` for a vertical
-    bar, `pills` for a horizontal one. A key is one of those lists; pair it
-    with accumulate and want_any_contain. The probe's opening comment names
-    the tabs. A machine without kitty is a ReadSkip. KITTYTABS_FIXTURE
-    substitutes a recorded answer (tests; CI has no kitty).
+    own Screen and the kitty.conf beside the drawer, laid out as kitty lays
+    out a bar, and answers with lists: each bar's rows of text, `tall` and
+    `strip` among them, the same rows carrying their colours or boldness,
+    and where each tab landed. A key is one of those lists; pair it with
+    accumulate and a list matcher. The probe's opening comment names
+    the tabs, the bars and every key. A machine
+    without kitty is a ReadSkip. KITTYTABS_FIXTURE substitutes a recorded
+    answer (tests; CI has no kitty).
     """
     value = _kittytabs_capture(path).get(key)
     if value is None:
@@ -4441,6 +4444,20 @@ EMPTY_DOCUMENT = {
     # A drawer kitty can load and that draws nothing: the bar comes back blank.
     "kittytabs": "def draw_tab(draw_data, screen, tab, before, max_tab_length, index, is_last, extra_data):\n    return screen.cursor.x\n",
 }
+# A wrong document a format's rows must also go red on, beside the emptied
+# one, and the keys exempt from it: for a drawer, kitty's own default style,
+# which draws every tab a bar holds and so passes any row that asks only that
+# something is drawn. `reaches` asks what of kitty a drawer leans on, which
+# kitty's own drawer leans on too.
+WRONG_DOCUMENTS = {
+    "kittytabs": ("kitty's own drawer",
+                  "from kitty.tab_bar import draw_tab_with_fade\n\n\ndef draw_tab(*args):\n    return draw_tab_with_fade(*args)\n",
+                  ("reaches",)),
+}
+# Readers that read a file's neighbours with it: the drawer is drawn with the
+# kitty.conf beside it and the files that includes, so its emptied copy keeps
+# those, and only it is wrong.
+WITH_NEIGHBOURS = ("kittytabs",)
 RESOLVER_FORMATS = ("ghcfg", "sshcfg")
 
 
@@ -4488,12 +4505,21 @@ def prove_scope(tname, entry, targets, where):
     return None
 
 
-def _emptied_copy(room, path, fmt):
-    """An emptied copy of `path`, alone in `room`."""
+def _emptied_copy(room, path, fmt, text=None):
+    """An emptied copy of `path` (or one holding `text`), alone in `room` but for the neighbours its reader reads."""
     os.makedirs(room, exist_ok=True)
-    copy_path = os.path.join(room, os.path.basename(os.path.expanduser(path)))
+    source = os.path.expanduser(path)
+    if fmt in WITH_NEIGHBOURS:
+        here, read = os.path.dirname(source), set()
+        for _ in _kitty_directives(os.path.join(here, "kitty.conf"), read):
+            pass
+        for name in os.listdir(here):
+            beside = os.path.join(here, name)
+            if os.path.realpath(beside) in read and os.path.isfile(beside):
+                shutil.copy(beside, room)
+    copy_path = os.path.join(room, os.path.basename(source))
     with open(copy_path, "w", encoding="utf-8") as fh:
-        fh.write(empty_document(fmt))
+        fh.write(empty_document(fmt) if text is None else text)
     return copy_path
 
 
@@ -4504,12 +4530,14 @@ def prove(spec, targets, came_from):
     content — whatever else it may be doing, it cannot fail because of what the
     file says.
 
-    Two runs of the ordinary assertion loop, laid side by side: the CONTROL on
+    Runs of the ordinary assertion loop, laid side by side: the CONTROL on
     the real files, which must be green or the row proves nothing by going red;
-    and the mutated run on the copies. The real files are never opened for
-    writing — the copies live in a temp directory that is removed on the way
-    out, and each sits alone in its own subdirectory, so an include or a
-    `source-file` beside the original is simply absent.
+    the mutated run on the copies; and, for a format in WRONG_DOCUMENTS, a run
+    on that wrong document. The real files are never opened for writing — the
+    copies live in a temp directory that is removed on the way out, and each
+    sits alone in its own subdirectory, so an include or a `source-file`
+    beside the original is simply absent; a WITH_NEIGHBOURS format keeps the
+    files beside it that its reader reads.
     """
     rows, failed = [], 0
     for pref_id, pref in sorted(spec.get("pref", {}).items()):
@@ -4544,6 +4572,17 @@ def prove(spec, targets, came_from):
             only["pref"].setdefault(pref_id, {}).setdefault("targets", {})[tname] = entry
         control = _run_quietly(only, targets, came_from)
         mutated = _run_quietly(only, emptied, came_from)
+        # each row of a format with a wrong document, run again on that document
+        wronged = {}
+        for fmt, (what, text, exempt) in WRONG_DOCUMENTS.items():
+            subset = [row for row in rows if targets[row[3].get("target", row[2])]["format"] == fmt and row[3].get("key") not in exempt]
+            wrong, only_wrong = copy.deepcopy(targets), {"pref": {}}
+            for label, pref_id, tname, entry in subset:
+                name = entry.get("target", tname)
+                wrong[name]["path"] = _emptied_copy(os.path.join(scratch, "wrong", name), targets[name]["path"], fmt, text)
+                only_wrong["pref"].setdefault(pref_id, {}).setdefault("targets", {})[tname] = entry
+            if subset:
+                wronged.update(zip([row[0] for row in subset], [(what, line) for line in _run_quietly(only_wrong, wrong, came_from)]))
     finally:
         shutil.rmtree(scratch, ignore_errors=True)
 
@@ -4570,6 +4609,17 @@ def prove(spec, targets, came_from):
             emit("fail", f"{label}: SURVIVES — still ok with {name} emptied{hint}, "
                          "so nothing in that file can make this row fail")
             failed = 1
+        elif ms == "fail" and mk != "unreadable" and label in wronged:
+            what, (ws, wm, wk) = wronged[label]
+            if ws == "ok":
+                emit("fail", f"{label}: SURVIVES — still ok with {what} as {name}, "
+                             "so this row cannot tell that file from the default")
+                failed = 1
+            elif wk == "unreadable":
+                emit("warn", f"{label}: unprovable — {what} as {name} is not a document this "
+                             f"reader can read ({wm.split(': ', 1)[-1]})")
+            else:
+                emit("ok", f"{label}: proved — goes red with {name} emptied, and with {what}")
         elif ms == "fail" and mk != "unreadable":
             emit("ok", f"{label}: proved — goes red with {name} emptied")
         else:
@@ -4881,7 +4931,11 @@ def emit_assertions(spec, targets, came_from, read, quiet=False):
             if want_all_contain is not None:
                 items = raw if isinstance(raw, list) else [raw]
                 missing = [i for i in items if want_all_contain not in str(i)]
-                if missing:
+                if not items:
+                    # "every entry" of none holds of anything
+                    emit("fail", f"{label}: {key} — no entries, so none contains '{want_all_contain}'{src}")
+                    failed = 1
+                elif missing:
                     emit("fail", f"{label}: {key} — {len(missing)} of {len(items)} entries lack '{want_all_contain}'{src}: {missing}")
                     failed = 1
                 else:

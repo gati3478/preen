@@ -75,13 +75,13 @@ and installs neither.
 The plan, writing nothing:
 
 ```sh
-curl -fsSL https://raw.githubusercontent.com/gati3478/preen/v3.0.3/editor/sublime/install.sh | bash -s -- --dry-run
+curl -fsSL https://raw.githubusercontent.com/gati3478/preen/v3.1.0/editor/sublime/install.sh | bash -s -- --dry-run
 ```
 
 To install:
 
 ```sh
-curl -fsSL https://raw.githubusercontent.com/gati3478/preen/v3.0.3/editor/sublime/install.sh | bash
+curl -fsSL https://raw.githubusercontent.com/gati3478/preen/v3.1.0/editor/sublime/install.sh | bash
 ```
 
 Or from a clone, `./editor/sublime/install.sh`. It asks nothing. The plan on
@@ -118,7 +118,8 @@ among them a symlinked directory between `~` and `Packages/preen`, since the
 files would land wherever it points, and an unwritable `Packages/preen` or
 directory it would be made in; on Linux, an `XDG_CONFIG_HOME` other than
 `~/.config`; a system other than macOS or Linux. A symlinked `Packages/User`
-is not refused: nothing is written there.
+is not refused: nothing is written there. Only a write the system then
+fails, to a file flagged immutable say, stops a run part way.
 
 ## Updating
 
