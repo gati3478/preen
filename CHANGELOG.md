@@ -5,6 +5,20 @@ from it. A major release moves where or how a file lands, or drops a flag; a
 minor one adds a piece, a row, a flag or a check; a patch changes values,
 fixes and docs.
 
+## v3.3.0
+
+Three checks join `taste/preferences.toml`. `pane_reach / tmux_appends`
+fails when the `terminal-features` line in `terminal/tmux/tmux.conf` loses
+its `-a`: a plain `set` there replaces tmux's built-in features, the
+clipboard, focus and title it gives kitty as an xterm among them, and
+leaves only the progress bar's. For that, the checker's read of a tmux
+option that takes several entries opens with the entry
+`(tmux's built-in entries)` until a plain `set` replaces them, so a row can
+tell an append from a replacement. `zed_preview` and `zed_preview_code`,
+under `nerd_font_where_glyphs_render`, assert the Markdown preview's two
+font keys in `editor/zed/settings.json`, which were set and unasserted.
+No config changes.
+
 ## v3.2.0
 
 A program in a tmux pane reports its progress to kitty as it would in a

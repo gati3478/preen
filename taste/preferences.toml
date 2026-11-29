@@ -143,6 +143,9 @@ path = "~/.config/cship.toml"
 
 # The SSH-side terminal. Unlike the prompts it paints its own ground, so it is
 # the one surface here that can carry all three of the identity hexes.
+# An `accumulate` read of a built-in option opens with the entry
+# "(tmux's built-in entries)" until a plain `set` replaces them, so a row
+# can assert that a line appends (see read_tmux).
 [targets.tmux]
 format = "tmux"
 path = "~/.config/tmux/tmux.conf"
@@ -413,6 +416,17 @@ want_any_contain = "FiraCodeNFM-Bold"
 [pref.nerd_font_where_glyphs_render.targets.zed_terminal]
 target = "zed"
 key = "terminal.font_family"
+want = "FiraCode Nerd Font Mono"
+
+# The Markdown preview: prose in the Nerd face, code blocks in Mono.
+[pref.nerd_font_where_glyphs_render.targets.zed_preview]
+target = "zed"
+key = "markdown_preview.font_family"
+want = "FiraCode Nerd Font"
+
+[pref.nerd_font_where_glyphs_render.targets.zed_preview_code]
+target = "zed"
+key = "markdown_preview.code_font_family"
 want = "FiraCode Nerd Font Mono"
 
 # Mermaid labels are prose, not a grid: the Markdown preview's text face, not
@@ -2094,6 +2108,14 @@ why = "tmux passes a pane's sequences to kitty only where a line lets it. Progre
 key = "terminal-features"
 accumulate = true
 want_any = "xterm-kitty:progressbar"
+
+# Appended, not set: a plain set replaces tmux's built-in features, among them
+# the clipboard, focus and title that kitty takes as an xterm.
+[pref.pane_reach.targets.tmux_appends]
+target = "tmux"
+key = "terminal-features"
+accumulate = true
+want_any = "(tmux's built-in entries)"
 
 [pref.command_finish_signal]
 value = "a long command that ends out of sight marks its tab"

@@ -835,6 +835,9 @@ TMUX_UNBIND = ("unbind", "unbind-key")
 # A condition evaluated at run time, unlike %if which this reader can at least
 # SEE. A bind inside one is refused rather than missed.
 TMUX_INLINE_IF = ("if-shell", "if")
+# An accumulate read's stand-in for tmux's built-in entries of an option it
+# sets, which no file holds: it opens the read until a plain `set` replaces them.
+TMUX_BUILTIN_ENTRIES = "(tmux's built-in entries)"
 TMUX_BIND_WORD = re.compile(r"\b(bind|bind-key|unbind|unbind-key)\b")
 # The same coarse test for the other direction: a conditional that pulls in a
 # file. `\bsource\b` catches `source-file` too, the hyphen being a boundary.
@@ -1139,9 +1142,13 @@ def read_tmux(path, key, accumulate=False, host=None, **_opts):
                    `linux*:AX@`, and a plain `set -s` after them left only its
                    own value). So in such a read a plain `set` of a built-in replaces
                    the entries before it, and `-a` adds to them. The built-in
-                   default's own entries are not in the file and are not
-                   returned: `want_any` over such a read is sound,
-                   `want_all_contain` is not.
+                   default's own entries are not in the file; until a plain
+                   `set` replaces them, the read opens with the one entry
+                   TMUX_BUILTIN_ENTRIES in their place, so a row can tell an
+                   append from a replacement: without -a, `set -s
+                   terminal-features X` left only X (3.8, measured).
+                   `want_any` over such a read is sound, `want_all_contain`
+                   is not.
       -F           expands formats at set time, so `#{host}` is stored as the
                    hostname.
       -o           declines to overwrite an already-set option, which makes
@@ -1176,6 +1183,7 @@ def read_tmux(path, key, accumulate=False, host=None, **_opts):
       grep -rE 'set(_tmux_option|-option)?.*<key>' ~/.config/tmux/plugins
     """
     found = []
+    builtin_kept = not key.startswith("@")
     for parts, segment, depth in _tmux_segments(path, host):
         head = parts[0]
         if head in TMUX_INLINE_IF:
@@ -1244,12 +1252,15 @@ def read_tmux(path, key, accumulate=False, host=None, **_opts):
         # one plugin per line, and so do the rows asserting it.
         if accumulate and not appends and not key.startswith("@"):
             found = [value]
+            builtin_kept = False
         else:
             found.append(value)
 
     if not found:
         return None
-    return found if accumulate else found[-1]
+    if not accumulate:
+        return found[-1]
+    return [TMUX_BUILTIN_ENTRIES] + found if builtin_kept else found
 
 
 def _tmux_bind_scope(key):
