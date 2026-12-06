@@ -38,6 +38,7 @@ fb71439b155b940de97acb95292d561baf9e5801 editor/sublime/Preferences.sublime-sett
 3e78bfa909359588bab065032bdf5c18b2534071 editor/sublime/README.md
 493b7999ed250b0bab45e0d6ece80cc28fb6b515 editor/sublime/README.md
 4b3ce08f7271975c7e214f80cd77d913edd27728 editor/sublime/README.md
+4fba19723e252f4d5516c82da4d76e913b38bcb8 editor/sublime/README.md
 547989b47135dee50f3d19e75a0c14153efe39cb editor/sublime/README.md
 56aad2f3f8f9bd04587bd613fc64a4762569a040 editor/sublime/README.md
 5d993368e08ba5a103b8f408dc44a389b652d0dc editor/sublime/README.md
@@ -85,6 +86,7 @@ bd391bc5240323f74f428a8c44a0240c3c064558 editor/sublime/gruvbox-light-hard.subli
 2b2c3fc0b39294597aacf21c02b1d93d7998877d editor/sublime/install.sh
 2ff7cda0b384d8360998f14fa6ccc9b6cc405cf9 editor/sublime/install.sh
 2ff81665d2508c8e32a4217125332cabe0307943 editor/sublime/install.sh
+32267abb9eb90dbc55bf963bb9b6d1ffe9edc7cb editor/sublime/install.sh
 3976bca5090922c599f44a7da7a670bdb104e66e editor/sublime/install.sh
 3ebcdbd6ad420f44d77d3e581d3c45357d916f25 editor/sublime/install.sh
 497e9038687f6917a5f6f41eba2dddeff25b2f5e editor/sublime/install.sh
@@ -148,6 +150,7 @@ a27568987fa977dbd44ecb7a3d15a0f6943843bb editor/zed/README.md
 a673f91e364d1c7cc9d9305dc07c9a1d4eb4d1d5 editor/zed/README.md
 b0b9963b799758639a3fba4042b6887407d7a051 editor/zed/README.md
 b0fcf53cc76d9ad5ae51d36b8fe4b6f6a31fb7ab editor/zed/README.md
+b66ade51ace9a28a804b399128a8e6eed622b254 editor/zed/README.md
 c759d337dbc82cd4c7fa77b5db219a047490bf62 editor/zed/README.md
 c9af29a0a8a107e66d193dd25e202e00263fab45 editor/zed/README.md
 cc2747beb520adeb4527bf714d93088275dec456 editor/zed/README.md
@@ -173,6 +176,7 @@ fb749763fe4f6035a7e84a50e002a832d76e52ea editor/zed/README.md
 35f6f72f4e55f6b4019c89cd32309ce4c294d3bb editor/zed/install.sh
 3b1942bd24167adb42511a2c4a3ddfc0f033c380 editor/zed/install.sh
 3d78ea155589ac1333dc3a259e6e270a2cacb002 editor/zed/install.sh
+3e3a9ff9bf7ff7b063626bdb37e2865f208b90f7 editor/zed/install.sh
 3f027e9a8b4400d9ddf9636a4f5a56d73ca32a91 editor/zed/install.sh
 4997b6c89fa740902e16dd90f42a7310a854c01f editor/zed/install.sh
 56a177626215698f12b488aeeb9ca62fcf142c25 editor/zed/install.sh
@@ -264,6 +268,7 @@ d4ff0f9dc5a04db8da161a0f98a62f58cc8405ed gh/README.md
 d5740eabe821a507849e8032f3dae8f0bd0833d1 gh/README.md
 d61e7baa5c5b63a5389196e10f7c62792cc0c0d1 gh/README.md
 d797dfd5b2ade10413fc375680821c246cc09084 gh/README.md
+dd6c8de5069684aa0e9fad036c1dee8544cdbe45 gh/README.md
 de25f506e9a3ab38ae376f6409395971fcc70bf6 gh/README.md
 dfcf08586d02c503d459875ba57e414af4b24685 gh/README.md
 e5ba785333ca76256dfd7a796501a2d205e70462 gh/README.md
@@ -285,6 +290,7 @@ c238ca1f1d56e37d3b15d8d5f59876c5420b79db gh/config.yml
 2f75dd42ec3ecfd03c8c31e2af1f806f1abc334b gh/install.sh
 4edd886c023a1b613ad0b8bfef4e42b31707c694 gh/install.sh
 4faa92571b86cab2e511a16cf9c93427f6705192 gh/install.sh
+52c94030ee8f4e67e874bcbad15cb4193346b993 gh/install.sh
 6075aebb33289154f46d05dabe3861061d9d8ec6 gh/install.sh
 641663b125b4d17ab105cd978c8612585457520a gh/install.sh
 64a33ef1b279238774f78c2df71d054145fc569e gh/install.sh
@@ -335,6 +341,7 @@ ff0bef36673bd1eeac3da51c1613cc6860d84f7a gh/install.sh
 8e818a278268b8dec824378b7cfe83072d914dd2 git/README.md
 8f7a881c4ff7b6bb0a5c1f2b24a25ac9816bdd84 git/README.md
 920df587f9b45babfd69631e828eec26f60bdced git/README.md
+9a84f83540e17a54484167bcb18256c9625ebcfc git/README.md
 9f5455e5015f57c0003de8cb1285a83a5fae9c9c git/README.md
 aee78677c7275d27b37792a3a3203b51cdd4db43 git/README.md
 ba07d8513f4b28c4d7327bdae4e80768deaa4217 git/README.md
@@ -371,6 +378,7 @@ f90e60ddd34fd381b38e9a02e7fcec27668e1174 git/gitconfig
 2defc3a3351f39f7100700669ecee4f93ee6ae7d git/install.sh
 346f3cfa9aff8911cb49e725a4fc4078f01663e7 git/install.sh
 386b128e5ce94054f8a4e9eee71ad0e1a5b44ca1 git/install.sh
+3964080951ce6ce0194e87f354c53ca52b60cf3b git/install.sh
 44c2630b79f40cc20eae232ee36f7173e25376a4 git/install.sh
 4cc672aa0a8ed62cf1b252805ed5b832cd413910 git/install.sh
 55c7fe0eff9180e0bf147a932792c8e81986eacb git/install.sh
@@ -420,6 +428,7 @@ ffb5c891f02420e91262683af851ce2f41f112c1 git/install.sh
 5acf2a4db253ee52f0cc30729eae40888d7b0b76 lib/install.sh
 5b94ea0a4dd743ec70ab3306a68d43769e76287b lib/install.sh
 67353e97d3d73c4bd186dc576ab18f992944ee81 lib/install.sh
+6be9c479e91101b4363c00e61cab96c16e539152 lib/install.sh
 748a56c99feac51915a328d7154f5460516f5ebb lib/install.sh
 9314e6e605cc830fc9c3a81a73415f28c939879b lib/install.sh
 942dc3056aaf2d98279c20bf035867ff0a7cd916 lib/install.sh
@@ -482,6 +491,7 @@ eb1c26a4a28a98d67eb87e4bb7a6218cbc54383b macos/README.md
 eda607e828ac85282c5e0a87740ab9231cf28ad6 macos/README.md
 efc1cca07e5b26f5b2d525f0f46bad598c98a37a macos/README.md
 f7ab1da890a13e7167b927e821c79c6eb17afa97 macos/README.md
+fa44ab70580df45c1bfa479828c5ec22eacd4465 macos/README.md
 0328a996d1b2c818b4e4fb0f77c14111d3539108 macos/apply.sh
 0594f4a5431a0ec87a019a21a8b0051f03bdd49e macos/apply.sh
 11cdb4b7e9ceb2ce2445eed73ecd625c2d5afd13 macos/apply.sh
@@ -503,6 +513,7 @@ ecd9f86ff6a7c513e51644fcaf56e4c9b076d383 macos/apply.sh
 174ca1c2e7bd9f16ec39a6443ba2c245ade563e8 prompt/README.md
 1c62d7d406ada439c30d7b566c2027d3b6eeb740 prompt/README.md
 1d35987ee10e9246648b5c21280a676a2f395e6f prompt/README.md
+1f99014a0c9fe7f678a2a54069ef068605fe909a prompt/README.md
 22911809586e13b6f521065489dfc5590899bfdf prompt/README.md
 2696c0017771a7448b122bbe0f1bfe30208327a1 prompt/README.md
 26b43cc05c1d4c7146592fbbb3440797b8e3720d prompt/README.md
@@ -572,6 +583,7 @@ fd2639f3f93d17e81bd2586380038f711ce9359b prompt/README.md
 1d2b39a5fad1550d8d5bc2452684542bc3ef39a4 prompt/cship.toml
 256b8932e9e84e78d3c38198b864d83373272889 prompt/cship.toml
 2826dcdcfb10c935c26810f84bfa582b5de5e91b prompt/cship.toml
+4c33eed9c120738600c0bfddc373b55e08e773c8 prompt/cship.toml
 6b369ee3ba6a711d1d8ce81ebc86bbc9b6e5b2b3 prompt/cship.toml
 6c00569b68268b7f221c3705c83cda5e50edd028 prompt/cship.toml
 78c144380f195021fb70fdff6c10933c1b20db5f prompt/cship.toml
@@ -620,6 +632,7 @@ a76f11f3c970b152fdae7d84d7e5bd5802521db6 prompt/install.sh
 ab26e1dea34d6f55d256e7d60bb2c2b9d1ba152b prompt/install.sh
 b2898be87c4a9f68ce032befd76b6b2d00e402bf prompt/install.sh
 b86f1d6a5f8cf4e7b4a54190e5f6b639abd6bb7b prompt/install.sh
+bad98827de8e8cc4c47857cb450da46fc072f233 prompt/install.sh
 bcdecae010a0bdb2ced45409b230a029e212f9b4 prompt/install.sh
 c7fa25117fdc18c32dc3fb2a46d99e882c7cf5e8 prompt/install.sh
 c9ee2089b365c86ff52d469b3bfad61140374fd5 prompt/install.sh
@@ -647,6 +660,7 @@ fec4bd791c854900a17ba3356727cce0cb66ef59 prompt/install.sh
 8f63b2bd21b2c7e200e87a5f0320a9d241e816c7 prompt/starship.toml
 dc2158bcb8a4035f6d0fa6ee59cd0e5917247612 prompt/starship.toml
 9f94cd665a5193b7589668ad447497a1d009ac06 prompt/statusline.svg
+e05b6af2128005a856b718cf52793e1f07172a54 prompt/statusline.svg
 19d1210ce74104ce422abf33f88e43e3654af529 ripgrep/config
 3ffeda994132e222e9f1744b8f00311715e7e9aa ripgrep/config
 95df9462d6318d7b911363b3993cfff6d3ed29a2 ripgrep/config
@@ -672,6 +686,7 @@ dc2158bcb8a4035f6d0fa6ee59cd0e5917247612 prompt/starship.toml
 7c6f2811190c5dce386289a827802ccf2315f086 shell/README.md
 7d637749e4aa5050f99dc26d84c7cae66f94b5a1 shell/README.md
 8674f3906049c7e4a54781ee6be420795544e975 shell/README.md
+8b48d2bd2a9e6166ccf9625ead69b542b9d7b6c3 shell/README.md
 8d9435c414998eacc39cb00ce5bb7438487c5e59 shell/README.md
 918dc9ee273a520ab88c9e3507a460ddddf7fece shell/README.md
 959c99181af51802db41041a582fd33701f3464e shell/README.md
@@ -716,6 +731,7 @@ a4d4c65dede962d5ca342ef17c8462f74acde8d3 shell/inputrc
 2d9d2b840f979a6a8e6b724e193b62be2a7e287d shell/install.sh
 2eeeadb33a5f24dca0ee09d0b700e417e4699970 shell/install.sh
 305ef5137ad344d47d5dd0db717b30c3ba4cface shell/install.sh
+334013a25086cadd3ec7b7902b9ddee043ce028b shell/install.sh
 353dc78fe24cbf402bc2bbc38dfc851128c4ec24 shell/install.sh
 3b66a24930eed2de1b8d1e63299ef3b7c590db0b shell/install.sh
 3fa246ff6eb4dfe73718b9bd547666dc98c31be7 shell/install.sh
@@ -930,6 +946,7 @@ fdb4e4d0d0448fc21278db0948560ce24ff4b22a taste/preferences.toml
 667dd12115100bdcbf93dd25475730237a1ba8a7 terminal/kitty/README.md
 6a6171d637ca76fb3b8f01d3f3b4983ba4fbf7b1 terminal/kitty/README.md
 71e7d40b8295d8932c0a85be476c205284d86df9 terminal/kitty/README.md
+71f606a84a5ded3c9653f7879d8e06192401a100 terminal/kitty/README.md
 7268e677f50c1aeb8e15c17a41c019704828832e terminal/kitty/README.md
 767f33e4a93f35bdf089c07bf0fae9b7794fbf1a terminal/kitty/README.md
 788855a4fc174ca15e3a6b66c1db809af0020239 terminal/kitty/README.md
@@ -1018,6 +1035,7 @@ ad71741f1a4891100c401a2f5afd7d7f6d523c0b terminal/kitty/install.sh
 aebcda711791b2871870e0cfb6266d434201dc18 terminal/kitty/install.sh
 af1ab48c3dcd1efe9e29950e0e6176c010debf14 terminal/kitty/install.sh
 af8d338b04e598becdbead5f750d870f96486161 terminal/kitty/install.sh
+b75567e03bed5f5be22fc21be6ce40a1f25b39da terminal/kitty/install.sh
 bdaa03be74fa9f9c5e954be54ecb4c75b40f19aa terminal/kitty/install.sh
 be6c4ab8a38c84803b1006fdcc9d74a3691e356d terminal/kitty/install.sh
 d7977a1aad2c78106ad7406f27e66e4a06d8550e terminal/kitty/install.sh
@@ -1131,6 +1149,7 @@ fe6f7b993f5e85156c7a419e09630607b7f2775e terminal/kitty/tab_bar.py
 1210fb18ba616d352f3c03347cff64684c1d7759 terminal/tmux/README.md
 13c778a76282cb2b06bbc17b8f381a187ed70a27 terminal/tmux/README.md
 162e1e5e43d667fdb36f579ff16703ae8b03884b terminal/tmux/README.md
+1c07300bd230a8c342b46a0f8a79169887f09813 terminal/tmux/README.md
 1e9c4f196ff41bfe21abfd17e940e979b3cdea87 terminal/tmux/README.md
 22d1cfdd660a09337eb06898b6ab3ef30e16ae0c terminal/tmux/README.md
 25450315fcd6e6f6c7f67e1df870f8c0c2fe7e8b terminal/tmux/README.md
@@ -1175,6 +1194,7 @@ fce0b9c4c36bfeae88f63a34cc4b28d02442ebe6 terminal/tmux/README.md
 03ad08e2b2317890e219be9cb6fb6a1698255414 terminal/tmux/install.sh
 043063fd70b6341751660d77e987ea938feab034 terminal/tmux/install.sh
 1589a6394a0e2cf4ec289b016a07e0e35ef370f2 terminal/tmux/install.sh
+19891724e3a25ba9bb03f0e7f31ea5945774167e terminal/tmux/install.sh
 1d1a17d8068ce16918c52fe17c8579f04058ba5c terminal/tmux/install.sh
 1e236b1be8eef092cbe19158438934c04867667a terminal/tmux/install.sh
 28127d0ad8377eb6e51fb757e4fa1aaadeb2cb2e terminal/tmux/install.sh

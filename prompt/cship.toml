@@ -94,12 +94,15 @@ max_style    = "bold fg:#fb4934"
 
 # ── Line 3 · Metrics ─────────────────────────────────────
 
+# The percentage counts against the auto-compact window (400K on a 1M model
+# since Claude Code 2.1.336), not the model's window: 60 % is 240k, 85 % is
+# 340k, and compaction runs near 92 %.
 [cship.context_bar]
 width              = 12
 style              = "fg:#8ec07c"
-warn_threshold     = 40.0
+warn_threshold     = 60.0
 warn_style         = "fg:#fabd2f"
-critical_threshold = 70.0
+critical_threshold = 85.0
 critical_style     = "bold fg:#fb4934"
 
 [cship.cost]

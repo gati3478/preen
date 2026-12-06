@@ -5,6 +5,17 @@ from it. A major release moves where or how a file lands, or drops a flag; a
 minor one adds a piece, a row, a flag or a check; a patch changes values,
 fixes and docs.
 
+## v3.3.1
+
+The statusline's context bar warns at 60 % and turns critical at 85 %, up
+from 40 and 70, in `prompt/cship.toml`. Since Claude Code 2.1.336 the
+percentage it draws counts against the auto-compact window, 400K tokens on
+a model with a 1M window, and no longer against the model's window: the old
+tiers had moved from 400k and 700k tokens to 160k and 280k. The new ones
+are 240k and 340k, and compaction runs near 92 %. The token label beside
+the bar still names the model's window, as in `45%(181k/1000k)`; cship
+builds it and offers no format for it.
+
 ## v3.3.0
 
 Three checks join `taste/preferences.toml`. `pane_reach / tmux_appends`

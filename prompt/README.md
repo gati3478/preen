@@ -45,13 +45,13 @@ prints without cship too, or with one below the floor, beside the two ways
 to install it.
 
 ```sh
-curl -fsSL https://raw.githubusercontent.com/gati3478/preen/v3.3.0/prompt/install.sh | bash -s -- --dry-run
+curl -fsSL https://raw.githubusercontent.com/gati3478/preen/v3.3.1/prompt/install.sh | bash -s -- --dry-run
 ```
 
 Then the install, one line, no clone:
 
 ```sh
-curl -fsSL https://raw.githubusercontent.com/gati3478/preen/v3.3.0/prompt/install.sh | bash
+curl -fsSL https://raw.githubusercontent.com/gati3478/preen/v3.3.1/prompt/install.sh | bash
 ```
 
 Or from a clone, `./prompt/install.sh`; `--help` is its manual. It
@@ -89,7 +89,7 @@ answers one; with both answered nothing is asked, and with no terminal the
 defaults are taken — `starship.toml` left alone, the account module hidden:
 
 ```sh
-curl -fsSL https://raw.githubusercontent.com/gati3478/preen/v3.3.0/prompt/install.sh | bash -s -- --with-starship --account-label personal
+curl -fsSL https://raw.githubusercontent.com/gati3478/preen/v3.3.1/prompt/install.sh | bash -s -- --with-starship --account-label personal
 ./prompt/install.sh --no-starship --no-account
 ```
 
@@ -144,7 +144,7 @@ launcher that sets the variable per session.
   right-aligned, each with its absolute local reset time
   (`72% → Tue 1:00 AM`).
 
-Warn/critical thresholds: context 40/70 %, cost $2/$5, usage windows
+Warn/critical thresholds: context 60/85 %, cost $2/$5, usage windows
 70/90 % — gold at warn, bold red at critical, each a `warn_threshold` /
 `critical_threshold` pair in the file.
 
