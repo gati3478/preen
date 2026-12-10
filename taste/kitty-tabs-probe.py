@@ -56,6 +56,8 @@
 #                 room exactly
 #   sliver        tall, 6 columns wide
 #   slim          tall, 9 columns wide
+#   sole          tall, of the first tab alone: the bar tab_bar_min_tabs 1
+#                 keeps on screen
 #   dealt         of the tabs in DEALT_TABS, 26 rows
 #   hued_out      of HUED_OUT_TABS, 22 rows
 #   joined        of JOINED_TABS, 30 rows
@@ -1412,6 +1414,7 @@ bars = {
     'widened': vertical(WIDENED_LINES, specs=WIDENED_TABS),
     'hued_out': vertical(HUED_OUT_LINES, specs=HUED_OUT_TABS),
     'slim': vertical(TALL_LINES, SLIM_COLUMNS),
+    'sole': vertical(TALL_LINES, count=1),
 }
 bars['pinned'] = pinned_bar('alpha')
 bars['pinned_slashed'] = pinned_bar('zeta', SLASHED_LINES, SLASHED_TABS)

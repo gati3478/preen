@@ -5,6 +5,24 @@ from it. A major release moves where or how a file lands, or drops a flag; a
 minor one adds a piece, a row, a flag or a check; a patch changes values,
 fixes and docs.
 
+## v3.4.0
+
+Zed sends no crash reports and no usage metrics: `editor/zed/settings.json`
+sets `telemetry.diagnostics` and `telemetry.metrics` to `false`, where
+Zed's own default for both is on. To send them again, set either to `true`
+in your `~/.config/zed/settings.json`.
+
+Seven checks join `taste/preferences.toml`. `zed_local_only`'s two assert
+the keys above. `caret_blink` and `paste_as_copied` assert three of kitty's
+own defaults, each read from the reference kitty ships while your config
+does not name it: the caret blinks as the system has it
+(`cursor_blink_interval -1`) and stops after 15 idle seconds
+(`cursor_stop_blinking_after`), and a URL pasted at a shell prompt is
+quoted while text holding control codes asks first (`paste_actions`).
+`tab_bar_shape / kitty_sole` and `kitty_sole_owned` draw `tab_bar.py`'s
+left-edge card with a single tab, as a kitty with `tab_bar_min_tabs 1`
+shows it. No kitty config changes.
+
 ## v3.3.1
 
 The statusline's context bar warns at 60 % and turns critical at 85 %, up

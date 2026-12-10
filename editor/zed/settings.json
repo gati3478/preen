@@ -258,8 +258,9 @@
 
   // ── misc ───────────────────────────────────────────────
   "calls": { "mute_on_join": true },
+  // Zed sends both unless told not to.
   "telemetry": {
-    "diagnostics": true,
-    "metrics": true
+    "diagnostics": false,
+    "metrics": false
   }
 }

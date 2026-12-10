@@ -93,13 +93,13 @@ The installer names Zed and lazygit, found or not, and runs neither.
 The plan, writing nothing:
 
 ```sh
-curl -fsSL https://raw.githubusercontent.com/gati3478/preen/v3.3.1/editor/zed/install.sh | bash -s -- --dry-run
+curl -fsSL https://raw.githubusercontent.com/gati3478/preen/v3.4.0/editor/zed/install.sh | bash -s -- --dry-run
 ```
 
 To install:
 
 ```sh
-curl -fsSL https://raw.githubusercontent.com/gati3478/preen/v3.3.1/editor/zed/install.sh | bash
+curl -fsSL https://raw.githubusercontent.com/gati3478/preen/v3.4.0/editor/zed/install.sh | bash
 ```
 
 Or from a clone, `./editor/zed/install.sh`. It asks nothing. The plan for an
@@ -208,7 +208,8 @@ The rest are quieter — `buffer_font_fallbacks`, `use_smartcase_search`,
 `indent_guides`, `git.inline_blame`, `markdown_preview`,
 `mermaid_font_family`, the terminal's and
 the agent's fonts, `terminal.line_height`,
-`agent.play_sound_when_agent_done`, `calls.mute_on_join` and the `lsp`
+`agent.play_sound_when_agent_done`, `calls.mute_on_join`, `telemetry`
+(diagnostics and metrics off) and the `lsp`
 blocks — and each is set back the same way, by its key in your
 `settings.json`.
 

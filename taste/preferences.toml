@@ -304,6 +304,21 @@ target = "kitty"
 key = "cursor_shape_unfocused"
 want = "unchanged"
 
+[pref.caret_blink]
+value = "the caret blinks as the system has it, and stops when idle"
+why = "A blink helps find the caret, which is what a thin bar lost. Both values are kitty's defaults, so the config names neither."
+
+[pref.caret_blink.targets.kitty]
+key = "cursor_blink_interval"
+want = "-1"
+unset_reads_default = true
+
+[pref.caret_blink.targets.kitty_idle]
+target = "kitty"
+key = "cursor_stop_blinking_after"
+want = "15"
+unset_reads_default = true
+
 [pref.caret.targets.zed]
 key = "cursor_shape"
 want = "underline"
@@ -525,6 +540,15 @@ want = "yes"
 target = "kitty"
 key = "select_by_word_characters"
 want = "@-./_~?&=%+#"
+unset_reads_default = true
+
+[pref.paste_as_copied]
+value = "a paste arrives as copied, but for the actions kitty ships"
+why = "A URL quoted at a prompt is a mechanical tidy-up, and text holding control codes asks first. Both are kitty's default, so the config does not name the option."
+
+[pref.paste_as_copied.targets.kitty]
+key = "paste_actions"
+want = "quote-urls-at-prompt,confirm"
 unset_reads_default = true
 
 [pref.copy_on_select.targets.kitty_strip_trailing]
@@ -2243,6 +2267,21 @@ target = "kitty_tabs"
 key = "steady"
 accumulate = true
 want_any = "13 of 13 hold, over 37 rows"
+
+# One tab is still the card, its tab open into the terminal and every row of
+# the bar its own: the probe's sole bar, which a host that shows the bar with
+# one tab draws.
+[pref.tab_bar_shape.targets.kitty_sole]
+target = "kitty_tabs"
+key = "sole_fill"
+accumulate = true
+want_any_contain = "[1d2021]▐[32302f] ▐[1d2021] 1   shell            •  "
+
+[pref.tab_bar_shape.targets.kitty_sole_owned]
+target = "kitty_tabs"
+key = "sole_tabs"
+accumulate = true
+want_any = "1 0-36"
 
 # The strip's air, where no host moves the bar: 8 pt between its ends and the
 # window's sides, 6 pt above and below it. A host that puts the bar on an
@@ -4786,6 +4825,20 @@ want = "1"
 key = "params"
 accumulate = true
 want_any_contain = "HOMEBREW_NO_ANALYTICS=1"
+
+[pref.zed_local_only]
+value = "Zed sends no crash reports and no usage metrics"
+why = "the atuin reasoning — no account, no sync, no telemetry — applied to the project editor. Zed ships both on, so removing the keys would not turn them off."
+
+[pref.zed_local_only.targets.zed_diagnostics]
+target = "zed"
+key = "telemetry.diagnostics"
+want = "false"
+
+[pref.zed_local_only.targets.zed_metrics]
+target = "zed"
+key = "telemetry.metrics"
+want = "false"
 
 [pref.brew_through_bat]
 value = "brew cat renders through bat"
