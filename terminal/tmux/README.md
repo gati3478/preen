@@ -8,7 +8,10 @@ windows renumber when one closes; the history holds 200,000 lines; tmux is
 told the terminal has true colour and undercurl, and lets kitty's graphics
 and a program's progress reports through. The status bar is Gruvbox Dark
 Hard, its colours written into `tmux.conf` literally, and a client under 60
-columns wide — a phone — sees only the windows on it. Where
+columns wide — a phone — sees only the windows on it. After the prefix the
+bar's left end reads `…` until the next key lands, a zoomed window carries
+a glyph after its name, and a message takes the whole bar while it shows.
+Where
 [tpm](https://github.com/tmux-plugins/tpm) is installed, tmux-resurrect and
 tmux-continuum are set to save the sessions every ten minutes and restore
 them when tmux starts. The saves are files on disk, and they hold what
@@ -79,6 +82,10 @@ it and wins.
   tmux-thumbs builds its binary with cargo the first time C-Space Space
   runs, after asking.
 
+- **A Nerd Font** in the terminal you attach from: the mark after a zoomed
+  window's name is one of its glyphs (U+F065), and another font draws its
+  missing-glyph box there. Nothing else in the config needs one.
+
 - **pbcopy**, macOS's, which `y` in copy mode and a mouse drag pipe the
   selection to. Without it — over ssh to Linux, say — the selection still
   reaches tmux's paste buffer, which C-Space ] pastes, and tmux still sends it
@@ -92,13 +99,13 @@ The installer names each it did not find.
 The plan, writing nothing:
 
 ```sh
-curl -fsSL https://raw.githubusercontent.com/gati3478/preen/v3.4.0/terminal/tmux/install.sh | bash -s -- --dry-run
+curl -fsSL https://raw.githubusercontent.com/gati3478/preen/v3.5.0/terminal/tmux/install.sh | bash -s -- --dry-run
 ```
 
 To install:
 
 ```sh
-curl -fsSL https://raw.githubusercontent.com/gati3478/preen/v3.4.0/terminal/tmux/install.sh | bash
+curl -fsSL https://raw.githubusercontent.com/gati3478/preen/v3.5.0/terminal/tmux/install.sh | bash
 ```
 
 Or from a clone, `./terminal/tmux/install.sh`. It asks nothing. The plan for
@@ -155,7 +162,9 @@ appended line (Your overrides).
 
 A line of yours below the appended line runs after this config and wins.
 
-`~/.config/tmux/local.conf` is yours too, and nothing here writes it. The
+`~/.config/tmux/local.conf` is yours too, and nothing here writes it. A
+format set there as `@window-mark` is drawn before each window's name in the
+bar, for a mark of your own. The
 copy reads it at its end, just before it starts tpm, so a line there wins
 over this config and, unlike a line below the appended one, reaches the
 plugins: a plugin reads its options when tpm starts it. Measured with

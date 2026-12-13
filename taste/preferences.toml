@@ -1947,7 +1947,7 @@ want_any = "account fabd2f"
 
 [pref.program_status]
 value = "a tab shows when a program in it is working, waiting on you, done or failed"
-why = "Proactive: a tab steering a long job says it needs you without being looked at. A signal beside the bell's symbol, not part of the name. kitty reads it from OSC 7501 reports (0.50), which Claude Code sends once kitty answers its probe; tmux 3.8 and 3.6a drop a bare report (3.8 measured, both read), so from inside either it does not show."
+why = "Proactive: a tab steering a long job says it needs you without being looked at. A signal beside the bell's symbol, not part of the name. kitty reads it from OSC 7501 reports (0.50), which Claude Code sends once kitty answers its probe; tmux 3.8 and 3.6a drop a bare report (3.8 measured, both read), so from inside either kitty's tab does not show it; tmux's own window pills can, from a format a host sets (`@window-mark`)."
 
 # The probe's third tab reports a blocked program, drawn in the marks' gutter
 # between the index and the title.
@@ -2198,7 +2198,7 @@ why = "A folded phone shows ~45 columns. The session is always `remote`, the Mac
 # Pinned whole, both sides: the wide branch is the full bar, byte for byte.
 [pref.narrow_status_bar.targets.tmux]
 key = "status-left"
-want = "#[bg=#fabd2f,fg=#1d2021,bold]#{?#{e|<:#{client_width},60},, #S }"
+want = "#[bg=#fabd2f,fg=#1d2021,bold]#{?client_prefix, … ,#{?#{e|<:#{client_width},60},, #S }}"
 
 [pref.narrow_status_bar.targets.tmux_right]
 target = "tmux"
@@ -3775,6 +3775,42 @@ why = "Recorded beside the prefix as deliberate; the reasoning was never written
 [pref.tmux_message_time.targets.tmux]
 key = "display-time"
 want = "3000"
+
+[pref.tmux_message_covers_bar]
+value = "a message or a prompt takes the whole bar while it shows"
+why = "Calm: one thing on the line at a time. Since tmux 3.7 a message is drawn over the status line, and a `message-style` without `fill` leaves the window list showing beside its text, so a message ran straight into a window's name. tmux's own default style carries a fill; a config that sets its own colours has to carry one too. The attribute is as old as tmux 3.0."
+
+[pref.tmux_message_covers_bar.targets.tmux]
+key = "message-style"
+want_contains = "fill=#3c3836"
+
+[pref.tmux_message_covers_bar.targets.tmux_command]
+target = "tmux"
+key = "message-command-style"
+want_contains = "fill=#3c3836"
+
+[pref.tmux_prefix_shown]
+value = "after the prefix the bar's left end reads … until the next key lands"
+why = "State stays on screen. After C-Space tmux holds the next key for itself and stock tmux says nothing, so a key that comes late, or from a thumb, lands somewhere unseen. `#{client_prefix}` is read per client, and the mark shows at any width: a folded phone's bar has no session pill, and gets this one."
+
+# status-left is pinned whole by pref.narrow_status_bar; this row names the
+# half of it that is this preference.
+[pref.tmux_prefix_shown.targets.tmux]
+key = "status-left"
+want_contains = "#{?client_prefix, … ,"
+
+[pref.tmux_zoom_shown]
+value = "a zoomed window says so after its name"
+why = "State stays on screen. A zoomed pane hides the window's other panes, and the pills draw a plain name in place of tmux's own flags (`#F`), so nothing said one pane was covering the rest. One Nerd Font glyph, as a kitty tab's signals are."
+
+[pref.tmux_zoom_shown.targets.tmux]
+key = "window-status-format"
+want_contains = "#{?window_zoomed_flag, \\uf065,}"
+
+[pref.tmux_zoom_shown.targets.tmux_current]
+target = "tmux"
+key = "window-status-current-format"
+want_contains = "#{?window_zoomed_flag, \\uf065,}"
 
 # ── tmux key bindings ─────────────────────────────────────────────────────────
 # The prefix (above) is this family's gate: every binding here is reached

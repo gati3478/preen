@@ -5,6 +5,30 @@ from it. A major release moves where or how a file lands, or drops a flag; a
 minor one adds a piece, a row, a flag or a check; a patch changes values,
 fixes and docs.
 
+## v3.5.0
+
+tmux's bar says two more things, in `terminal/tmux/tmux.conf`. After the
+prefix its left end reads `…` until the next key lands, at any width: stock
+tmux shows nothing while it holds a key for itself. A zoomed window draws a
+Nerd Font glyph (U+F065) after its name, since the pills show a plain name
+in place of tmux's own flags and a zoomed pane hides the window's others.
+
+The window pills also read a format of yours. Set `@window-mark` in
+`~/.config/tmux/local.conf` and it is drawn before each window's name;
+unset, it draws nothing. The pill's own colours are set again after it, so
+a colour your format sets ends with the mark.
+
+A message takes the whole bar. Since tmux 3.7 a message is drawn over the
+status line, and with this config's colours the window list showed on
+beside its text. `message-style` and `message-command-style` now carry
+`fill`, which tmux has had since 3.0. A prompt tmux 3.8 draws inside a
+pane, copy mode's search among them, takes that pane's whole row.
+
+`taste/preferences.toml` gains checks for the lines above:
+`tmux_prefix_shown / tmux`, `tmux_zoom_shown`'s two and
+`tmux_message_covers_bar`'s two, and `narrow_status_bar / tmux` now pins
+the `status-left` that carries the prefix mark.
+
 ## v3.4.0
 
 Zed sends no crash reports and no usage metrics: `editor/zed/settings.json`
