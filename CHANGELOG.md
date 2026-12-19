@@ -5,6 +5,37 @@ from it. A major release moves where or how a file lands, or drops a flag; a
 minor one adds a piece, a row, a flag or a check; a patch changes values,
 fixes and docs.
 
+## v3.6.0
+
+`prefix t` opens a window, in `terminal/tmux/tmux.conf`, as `c` does: `t`
+is the Mac's and kitty's letter for a new tab. Both open in the pane's
+directory. `t` was tmux's clock, which the bar already shows; the undo
+table in `terminal/tmux/README.md` has the line that brings it back.
+
+After the prefix, the bar's right end lists the keys worth knowing in
+place of the clock, until the next key lands: `t new  ? keys` from 60
+columns, and from 90 the splits, the pane arrows and zoom as well. Its
+room comes off the window list, so on a narrow client with many windows
+the last ones hide while the prefix is held. The text is the format
+`@prefix-hint`: set it in `~/.config/tmux/local.conf` to list your own
+keys, or unset it to keep the clock. `status-right-length` grows from 20
+to 60 to hold it. `t`, `c`, `|` and `-` now carry notes, so `prefix ?`
+lists every key the line names.
+
+Menus and popups have rounded corners, and a menu's chosen row is the
+terminal's bright cyan, named as an ANSI colour so your theme reaches it.
+Arrows on a pane's border point at the active pane
+(`pane-border-indicators both`), where with two panes tmux otherwise
+colours half of the border they share. Each is set with `-q`, so a tmux
+without the option skips the line.
+
+`taste/preferences.toml` gains checks for the lines above:
+`tmux_keys / tmux_new_window_t`, `tmux_prefix_hint`'s two,
+`tmux_menus_rounded`'s three, `tmux_active_pane_arrows / tmux`, and the
+`gates` rows `tmux_right_reads_hint` and `tmux_right_holds_hint`.
+`narrow_status_bar / tmux_right` now pins the `status-right` that reads
+the text.
+
 ## v3.5.0
 
 tmux's bar says two more things, in `terminal/tmux/tmux.conf`. After the

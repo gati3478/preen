@@ -364,7 +364,7 @@ evidence = "cursor_animation (Zed 1.20) animates bar and block carets only — c
 value = "12-hour, with AM/PM"
 why = "Wherever a person reads the time: a status line, a prompt, a menu bar, a listing. A stamp a script writes — a log line, a backup's name — stays ISO 24-hour: it is a record rather than a clock, and records keep the one form that sorts."
 
-# tmux's status line and its clock mode (prefix t). ll's times are pinned
+# tmux's status line and its clock mode. ll's times are pinned
 # whole by listings_eza; a machine's own clocks are rows in its half of the spec.
 [pref.clock_12h.targets.tmux_status]
 target = "tmux"
@@ -2203,7 +2203,7 @@ want = "#[bg=#fabd2f,fg=#1d2021,bold]#{?client_prefix, … ,#{?#{e|<:#{client_wi
 [pref.narrow_status_bar.targets.tmux_right]
 target = "tmux"
 key = "status-right"
-want = "#{?#{e|<:#{client_width},60},,#[fg=#b8bb26]#{continuum_status} #[fg=#928374]%-I:%M %p }"
+want = "#{?#{e|<:#{client_width},60},,#{?#{&&:#{client_prefix},#{@prefix-hint}},#{E:@prefix-hint},#[fg=#b8bb26]#{continuum_status} #[fg=#928374]%-I:%M %p }}"
 
 # kitty's bar. The style row hands the drawing to tab_bar.py, and the rows on
 # kitty_tabs read it off rendered bars. The edge, the margins and the title
@@ -3065,6 +3065,19 @@ target = "tmux"
 key = "set-titles"
 want = "on"
 
+# The bar draws @prefix-hint only where status-right reads it, and whole only
+# while status-right-length leaves it room: the switches under
+# pref.tmux_prefix_hint.
+[pref.gates.targets.tmux_right_reads_hint]
+target = "tmux"
+key = "status-right"
+want_contains = "#{?#{&&:#{client_prefix},#{@prefix-hint}},#{E:@prefix-hint},"
+
+[pref.gates.targets.tmux_right_holds_hint]
+target = "tmux"
+key = "status-right-length"
+want = "60"
+
 # Without RGB tmux draws each hex in the bar as the nearest of 256 colours, so
 # pref.terminal_palette's tmux rows would assert colours it does not draw. An
 # SSH client presenting xterm-256color, whose terminfo lacks 24-bit colour,
@@ -3799,6 +3812,49 @@ why = "State stays on screen. After C-Space tmux holds the next key for itself a
 key = "status-left"
 want_contains = "#{?client_prefix, … ,"
 
+[pref.tmux_prefix_hint]
+value = "after the prefix the bar's right end lists the keys worth knowing until the next key lands"
+why = "Proactive assistance over inventory: the keys are on screen before the menu is asked for. tmux gives the bar's ends their room before the window list, so the line is paid for in windows: a few keys, the rest from 90 columns, and under 60 a client's bar stays the windows alone. A machine's own keys replace the text from its local.conf, and with the text unset the clock stays."
+
+# The text, by its first key. status-right is pinned whole by
+# pref.narrow_status_bar; the rows under pref.gates name the half of it that
+# draws this, and the length that leaves it room.
+[pref.tmux_prefix_hint.targets.tmux]
+key = "@prefix-hint"
+want_contains = "#[fg=#fabd2f]t#[fg=#928374] new"
+
+# The keys only a wide client gets, by the width that admits them.
+[pref.tmux_prefix_hint.targets.tmux_wide]
+target = "tmux"
+key = "@prefix-hint"
+want_contains = "#{?#{e|<:#{client_width},90},,#[fg=#fabd2f]| -#[fg=#928374] split"
+
+[pref.tmux_menus_rounded]
+value = "menus and popups have rounded borders, and a menu's chosen row is the active window's aqua"
+why = "The chosen row is the active thing, as the aqua pill and the aqua pane border are. Named as an ANSI colour, so a terminal's theme reaches it as it reaches tmux's other colours (theme terminal)."
+
+[pref.tmux_menus_rounded.targets.tmux]
+key = "menu-border-lines"
+want = "rounded"
+
+[pref.tmux_menus_rounded.targets.tmux_popup]
+target = "tmux"
+key = "popup-border-lines"
+want = "rounded"
+
+[pref.tmux_menus_rounded.targets.tmux_chosen_row]
+target = "tmux"
+key = "menu-selected-style"
+want = "bg=brightcyan,fg=black"
+
+[pref.tmux_active_pane_arrows]
+value = "arrows on a pane's border point at the active pane"
+why = "Of two panes tmux colours half of the border they share for the active one, which has to be learned; an arrow points."
+
+[pref.tmux_active_pane_arrows.targets.tmux]
+key = "pane-border-indicators"
+want = "both"
+
 [pref.tmux_zoom_shown]
 value = "a zoomed window says so after its name"
 why = "State stays on screen. A zoomed pane hides the window's other panes, and the pills draw a plain name in place of tmux's own flags (`#F`), so nothing said one pane was covering the rest. One Nerd Font glyph, as a kitty tab's signals are."
@@ -3831,8 +3887,8 @@ want_contains = "#{?window_zoomed_flag, \\uf065,}"
 #   header forbids as restating a default. A stroke bound to some THIRD command
 #   would slip past; a substring matcher cannot say "is unset".
 [pref.tmux_keys]
-value = "the shipped keys wherever tmux already ships the guessable one; a letter only where it ships nothing"
-why = "prefix+arrow selects a pane and prefix+option+arrow resizes it, on both 3.8 and 3.6a, out of the box. An hjkl/HJKL block would restate all of it under vim letters and cost `l` (last-window) and `L` (switch-client -l), and it is modal idiom outside copy-mode, the only place the non-modal criterion grants an exception (ruled 09-09-2026). Splits keep `|` and `-` because those are pictures of the divider they make, and tmux's own `%`/`\"` are not."
+value = "the shipped keys wherever tmux already ships the guessable one; a letter where it ships nothing, or where the Mac's own letter for the act costs no key in use"
+why = "prefix+arrow selects a pane and prefix+option+arrow resizes it, on both 3.8 and 3.6a, out of the box. An hjkl/HJKL block would restate all of it under vim letters and cost `l` (last-window) and `L` (switch-client -l), and it is modal idiom outside copy-mode, the only place the non-modal criterion grants an exception (ruled 09-09-2026). Splits keep `|` and `-` because those are pictures of the divider they make, and tmux's own `%`/`\"` are not. `t` opens a window beside tmux's own `c`: cmd+T is the Mac's key for a new tab, and the clock `t` showed is on the bar."
 
 [pref.tmux_keys.targets.tmux_split_h]
 target = "tmux_keys"
@@ -3847,6 +3903,11 @@ want = "split-window -v -c #{pane_current_path}"
 [pref.tmux_keys.targets.tmux_new_window]
 target = "tmux_keys"
 key = "prefix/c"
+want = "new-window -c #{pane_current_path}"
+
+[pref.tmux_keys.targets.tmux_new_window_t]
+target = "tmux_keys"
+key = "prefix/t"
 want = "new-window -c #{pane_current_path}"
 
 [pref.tmux_keys.targets.tmux_no_vim_motion_h]

@@ -99,13 +99,13 @@ The installer names each it did not find.
 The plan, writing nothing:
 
 ```sh
-curl -fsSL https://raw.githubusercontent.com/gati3478/preen/v3.5.0/terminal/tmux/install.sh | bash -s -- --dry-run
+curl -fsSL https://raw.githubusercontent.com/gati3478/preen/v3.6.0/terminal/tmux/install.sh | bash -s -- --dry-run
 ```
 
 To install:
 
 ```sh
-curl -fsSL https://raw.githubusercontent.com/gati3478/preen/v3.5.0/terminal/tmux/install.sh | bash
+curl -fsSL https://raw.githubusercontent.com/gati3478/preen/v3.6.0/terminal/tmux/install.sh | bash
 ```
 
 Or from a clone, `./terminal/tmux/install.sh`. It asks nothing. The plan for
@@ -194,7 +194,7 @@ has no scrollbar, so those rows change nothing there.
 | What you notice | Undo |
 | --- | --- |
 | the prefix is C-Space, and C-b does nothing | `set -g prefix C-b`<br>`bind -N "Send the prefix key" C-b send-prefix`<br>`unbind C-Space` |
-| `"` and `%` split nothing; `\|` splits side by side and `-` top to bottom, and `c` opens a window, in the pane's directory | `bind -N "Split window vertically" '"' split-window`<br>`bind -N "Split window horizontally" % split-window -h`<br>`bind -N "Delete the most recent paste buffer" - delete-buffer`<br>`unbind \|`<br>`bind -N "Create a new window" c new-window` |
+| `"` and `%` split nothing; `\|` splits side by side and `-` top to bottom, and `c` and `t` open a window, in the pane's directory; `t` shows no clock | `bind -N "Split window vertically" '"' split-window`<br>`bind -N "Split window horizontally" % split-window -h`<br>`bind -N "Delete the most recent paste buffer" - delete-buffer`<br>`unbind \|`<br>`bind -N "Create a new window" c new-window`<br>`bind -N "Show a clock" t clock-mode` |
 | tmux takes the mouse: a click selects a pane, a drag on a border resizes it, the wheel scrolls back, a drag in a pane selects and copies (`mouse on`, tmux's own default from 3.8) | `set -g mouse off` |
 | copy mode takes vi keys: `v` starts a selection and `y` copies it | `setw -g mode-keys emacs`<br>`bind -T copy-mode-vi v send-keys -X rectangle-toggle` |
 | windows and panes count from 1 | `set -g base-index 0`<br>`setw -g pane-base-index 0` |
@@ -202,6 +202,9 @@ has no scrollbar, so those rows change nothing there.
 | tmux's own colours — menus, the clock, copy-mode matches — are the terminal's, not tmux's built-in theme | `set -gq theme detect` |
 | the active window's name is not underlined | `setw -gu window-status-current-style` |
 | copy mode shows a scrollbar at the pane's right edge | `set -gq pane-scrollbars off` |
+| after the prefix, on a client 60 columns or wider, the bar's right end lists a few keys in place of the clock until the next key lands | `set -gu @prefix-hint` |
+| menus and popups have rounded corners, and a menu's chosen row is the terminal's bright cyan | `set -gqu menu-border-lines`<br>`set -gqu popup-border-lines`<br>`set -gqu menu-selected-style` |
+| arrows on a pane's border point at the active pane | `setw -gqu pane-border-indicators` |
 
 A tmux server keeps what it read until it stops, and reading the config again
 does not take back a line you deleted; the undo lines above unbind and reset
