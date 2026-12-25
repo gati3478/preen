@@ -1,16 +1,11 @@
-# ── CShip · Gruvbox Dark Hard — 3-line layout (cship ≥ 1.8.2) ────────────────
+# ── CShip · Gruvbox Dark Hard — 3-line layout (cship ≥ 2.1) ──────────────────
 # 1: directory · branch · git state/status · runtimes  (Starship passthrough)
 # 2: account · model · effort · agent ⇥ session duration (identity, fill-aligned)
-# 3: context · cost · ±lines         ⇥ 5h/7d windows    (metrics, fill-aligned)
+# 3: context · compactions · cost · ±lines ⇥ 5h/7d windows (metrics, fill-aligned)
 #
-# cship reads the DEFAULT keychain credential regardless of CLAUDE_CONFIG_DIR
-# (cship#194), so with several accounts every field it fetches for itself is
-# the default account's; the per-model line is left out for that. What renders
-# comes from stdin or the environment: 5h/7d on line 3 arrive on stdin per
-# session and are exact, and the account label on line 2 comes from
-# CSHIP_ACCOUNT, set by whatever launched claude for that account. A launch
-# that sets no CSHIP_ACCOUNT falls back to the fetch: there the label is the
-# default credential's, spelled in full.
+# Everything here comes from the JSON Claude Code pipes in, the transcript it
+# names, starship and the environment: no keychain read, no network. The one
+# exception is the account label where CSHIP_ACCOUNT names none (line 2, below).
 #
 # $fill right-aligns to the live terminal width: cship reads the controlling
 # tty of an ancestor process, then $COLUMNS (Claude Code sets it; see
@@ -22,11 +17,9 @@
 
 [cship]
 width = 129
-# Columns Claude Code keeps around the statusline (gutter + right margin):
-# cship's default is 3, Claude Code keeps 4, and with 3 every right-aligned
-# line loses its last cell to an ellipsis.
-# Re-measure after a Claude Code update: a trailing "…" on line 2 or 3 means
-# this is short again.
+# Columns Claude Code keeps around the statusline; its docs ask for 4. cship's
+# default is 3, which costs every right-aligned line its last cell to an
+# ellipsis. A trailing "…" on line 2 or 3 means Claude Code keeps more now.
 width_offset = 4
 # Line 1 is starship's `format` minus the shell-only modules ($username, $jobs,
 # $cmd_duration, $character). cship runs `starship module <name>` per token and
@@ -45,7 +38,7 @@ lines = [
   $rust\
   $nodejs""",
   "$cship.account $cship.model $cship.effort $cship.agent$fill$cship.cost.total_duration",
-  "$cship.context_bar  $cship.context_window.used_tokens  $cship.cost  $cship.cost.total_lines_added $cship.cost.total_lines_removed$fill$cship.usage_limits.session   $cship.usage_limits.weekly",
+  "$cship.context_bar  $cship.context_window.used_tokens$cship.compactions  $cship.cost  $cship.cost.total_lines_added $cship.cost.total_lines_removed$fill$cship.usage_limits.session   $cship.usage_limits.weekly",
 ]
 
 [cship.fill]
@@ -53,15 +46,13 @@ symbol = " "
 
 # ── Line 2 · Identity ────────────────────────────────────
 
-# Fed by whatever launches claude, not by cship's own lookup: that reads the unsuffixed
-# `Claude Code-credentials` keychain entry whatever CLAUDE_CONFIG_DIR says (cship#194), so under a
-# multi-account setup it names the default account in every session. CSHIP_ACCOUNT (cship ≥ 1.8.2)
-# lets the process that chose the account state it instead. {label} falls back to {organization}
-# when no labels map matches, so a launcher sends the friendly name as organization_name, there
-# is no mapping table to keep, and no real organisation name sits in this file. Unset — an IDE
-# run config or a cron line that starts `claude` without such a launcher — cship falls back to its
-# own lookup and renders the raw organisation name (measured 11-09-2026). Such a launch gets the
-# default credential anyway, so that is the right account spelled the long way, not the wrong one.
+# Stated by whatever launches claude, through CSHIP_ACCOUNT: the process that
+# chose the account names it. {label} falls back to {organization} when no
+# labels map matches, so a launcher sends the friendly name as
+# organization_name, there is no mapping table to keep, and no real
+# organisation name sits in this file. Unset — an IDE run config or a cron line
+# that starts `claude` without such a launcher — cship looks the account up
+# over the network and prints the organisation's real name.
 [cship.account]
 symbol = "󰀄 "
 format = "{label}"
@@ -94,23 +85,43 @@ max_style    = "bold fg:#fb4934"
 
 # ── Line 3 · Metrics ─────────────────────────────────────
 
-# The percentage counts against the auto-compact window (400K on a 1M model
-# since Claude Code 2.1.336), not the model's window: 60 % is 240k, 85 % is
-# 340k, and compaction runs near 92 %.
+# The percentage counts against the auto-compact window, not the model's. On a
+# 1M model that is 400K by default: 60 % is 240k, 85 % is 340k. Compaction runs
+# near 92 % of it, so the bar is drawn full there; the number beside it stays
+# the real one. A session Claude Code gives a larger window, such as one
+# resumed past 400K, compacts later, and its bar fills a little early.
 [cship.context_bar]
 width              = 12
+full_at            = 92.0
 style              = "fg:#8ec07c"
+track_style        = "fg:#928374"
 warn_threshold     = 60.0
 warn_style         = "fg:#fabd2f"
 critical_threshold = 85.0
 critical_style     = "bold fg:#fb4934"
 
+# The count alone. cship's default repeats the percentage and sets the count
+# over the model's full window, which is not what the percentage counts.
+[cship.context_window.used_tokens]
+format = "{used}k"
+style  = "fg:#83a598"
+
+# Hidden until the first compaction. The two leading spaces are in the format,
+# not on the line, so the gap goes with the module.
+[cship.compactions]
+symbol         = " "
+format         = "[  $symbol$value]($style)"
+style          = "fg:#83a598"
+warn_threshold = 3.0
+warn_style     = "fg:#fabd2f"
+
+# The cost is at list price, not a bill; the thresholds mark an unusual session.
 [cship.cost]
 symbol             = " "
 style              = "fg:#b8bb26"
-warn_threshold     = 2.0
+warn_threshold     = 20.0
 warn_style         = "fg:#fabd2f"
-critical_threshold = 5.0
+critical_threshold = 50.0
 critical_style     = "bold fg:#fb4934"
 
 # +/- live in the formats (not as line literals) so they vanish with the value
@@ -130,24 +141,18 @@ format = "[$symbol$value]($style)"
 style  = "fg:#ebdbb2"
 
 [cship.usage_limits]
-# ttl governs only the OAuth refetch; 5h/7d arrive on stdin every render.
-# Nothing here renders from OAuth — per-model is off and the account label
-# comes from CSHIP_ACCOUNT — yet cship fetches on every cache miss, in a work
-# tab with the personal token (cship#194). The cache is one file per session
-# id, so a day-long ttl bounds that waste to one fetch per new session and one
-# a day in a session that outlives it; each failure costs one render a 2 s
-# stall. A stdin-only switch is asked for in cship#210.
-ttl                = 86400
-# Two per-window tokens on line 3 (cship ≥ 1.8.2), each coloured by its own
-# utilisation; the composite $cship.usage_limits paints both with max(5h, 7d),
-# so a calm window would wear the hot one's colour. The gap between them is
-# literal in the line, which is why there is no `separator` here.
+# Both windows arrive in the session JSON, so cship is told to use nothing
+# else: by default it also reads the keychain on every render and polls the
+# usage API. Only that API has a model's own weekly limit, and an account-wide
+# reading: here an idle session shows the windows as of its own last reply.
+stdin_only         = true
+# Two per-window tokens on line 3, each coloured by its own utilisation; the
+# composite $cship.usage_limits paints both with max(5h, 7d), so a calm window
+# would wear the hot one's colour. The gap between them is literal in the
+# line, which is why there is no `separator` here.
 five_hour_format   = " 5h {pct}% → {reset_at}"
 seven_day_format   = " 7d {pct}% → {reset_at}"
 warn_threshold     = 70.0
 warn_style         = "fg:#fabd2f"
 critical_threshold = 90.0
 critical_style     = "bold fg:#fb4934"
-
-[cship.context_window.used_tokens]
-style = "fg:#83a598"

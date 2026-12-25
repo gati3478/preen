@@ -275,8 +275,10 @@ for plugin in zsh-syntax-highlighting zsh-autosuggestions; do
   for prefix in "${HOMEBREW_PREFIX:-}" $BREW_PREFIXES; do
     if [ -n "$prefix" ] && [ -f "$prefix/share/$plugin/$plugin.zsh" ]; then found=yes; break; fi
   done
-  # shell/zshrc also takes the highlighter from a clone, for a host without root.
+  # shell/zshrc also takes the highlighter from a clone, for a host without
+  # root, and either one from a Linux package's directory.
   if [ "$plugin" = zsh-syntax-highlighting ] && [ -f "$HOME/.zsh/$plugin/$plugin.zsh" ]; then found=yes; fi
+  if [ -f "/usr/share/$plugin/$plugin.zsh" ]; then found=yes; fi
   [ "$found" = yes ] || missing="$missing $plugin"
 done
 # kitty.conf asks for this face; its cask names the files so, and the kitty

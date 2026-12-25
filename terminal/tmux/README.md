@@ -11,14 +11,32 @@ Hard, its colours written into `tmux.conf` literally, and a client under 60
 columns wide — a phone — sees only the windows on it. After the prefix the
 bar's left end reads `…` until the next key lands, a zoomed window carries
 a glyph after its name, and a message takes the whole bar while it shows.
+A window in your home directory is named `~`, and one running an editor, a
+pager, `ssh` or another program the config lists carries that program's
+glyph before its name. The wheel scrolls a pager or a manual page, which
+tmux's own wheel leaves still from 3.6 and takes into copy mode before.
+The active pane's border is
+aqua, and gold while the pane is in copy mode; a copy shows `Copied:` and
+its first words on the bar. C-Space x closes a pane at its shell prompt
+without asking, and asks where a program runs, by its name, or where the
+shell has a job in the background or a stopped editor: `ps` is asked which process
+group holds the pane's terminal, and `pgrep` whether the shell has a child.
+A shell builtin running in the foreground, `read` or a loop, is not seen.
 Where
 [tpm](https://github.com/tmux-plugins/tpm) is installed, tmux-resurrect and
 tmux-continuum are set to save the sessions every ten minutes and restore
-them when tmux starts. The saves are files on disk, and they hold what
+them when tmux starts. The bar's right end carries a save mark, green while
+tmux-continuum starts its saves on time; it turns red, with `saves stopped`
+from 60 columns, once none has started for 25 minutes of your stay, and on
+a narrower client only the red mark shows. tmux-continuum saves only where
+one tmux server runs: a server started beside another shows the red mark,
+and a reload made while a second one is up says so on the bar. The saves are
+files on disk, and they hold what
 every pane shows, its scrollback included; [Leaving](#leaving) says where.
-tmux-thumbs copies a URL, path or hash on screen by its hint letters,
-C-Space then Space, through `pbcopy` and to the terminal tmux runs in, as a
-clipboard write. Take it alone: the installer fetches the installer library
+Where [tmux-fingers](https://github.com/Morantron/tmux-fingers) is
+installed, C-Space then Space letters each URL, path and hash on screen, and
+a letter copies one, through `pbcopy` and to the terminal tmux runs in, as a
+clipboard write; without it the key says how to get it. Take it alone: the installer fetches the installer library
 the pieces share from this repository, and nothing it installs points back
 here.
 
@@ -70,7 +88,7 @@ it and wins.
 **Optional**
 
 - **tpm** at `~/.config/tmux/plugins/tpm`, for the plugins the config lists:
-  tmux-resurrect, tmux-continuum and tmux-thumbs. The config starts it only
+  tmux-resurrect and tmux-continuum. The config starts it only
   where it is there, so without it nothing errors and the plugins are simply
   not loaded. To add it, clone it there, then press C-Space I inside tmux,
   which installs the plugins:
@@ -79,12 +97,16 @@ it and wins.
   git clone https://github.com/tmux-plugins/tpm ~/.config/tmux/plugins/tpm
   ```
 
-  tmux-thumbs builds its binary with cargo the first time C-Space Space
-  runs, after asking.
+- **tmux-fingers**, for C-Space Space: `brew install tmux-fingers`, or its
+  binary from its releases page anywhere on the `PATH` the tmux server
+  started with, then C-Space r. It is one program, not a tpm plugin.
 
 - **A Nerd Font** in the terminal you attach from: the mark after a zoomed
-  window's name is one of its glyphs (U+F065), and another font draws its
-  missing-glyph box there. Nothing else in the config needs one.
+  window's name (U+F065), the save mark on the bar (U+F0C7) and the glyph
+  before the name of a window running a listed program are its glyphs, and another font draws its missing-glyph
+  box there. Nothing else in the config needs one. tmux reads a program's
+  name off its process, so one that is a script (macOS's `man`, `brew`,
+  `gradle`) reads as what runs it and draws no glyph of its own.
 
 - **pbcopy**, macOS's, which `y` in copy mode and a mouse drag pipe the
   selection to. Without it — over ssh to Linux, say — the selection still
@@ -99,13 +121,13 @@ The installer names each it did not find.
 The plan, writing nothing:
 
 ```sh
-curl -fsSL https://raw.githubusercontent.com/gati3478/preen/v3.6.0/terminal/tmux/install.sh | bash -s -- --dry-run
+curl -fsSL https://raw.githubusercontent.com/gati3478/preen/v3.7.0/terminal/tmux/install.sh | bash -s -- --dry-run
 ```
 
 To install:
 
 ```sh
-curl -fsSL https://raw.githubusercontent.com/gati3478/preen/v3.6.0/terminal/tmux/install.sh | bash
+curl -fsSL https://raw.githubusercontent.com/gati3478/preen/v3.7.0/terminal/tmux/install.sh | bash
 ```
 
 Or from a clone, `./terminal/tmux/install.sh`. It asks nothing. The plan for
@@ -167,10 +189,10 @@ format set there as `@window-mark` is drawn before each window's name in the
 bar, for a mark of your own. The
 copy reads it at its end, just before it starts tpm, so a line there wins
 over this config and, unlike a line below the appended one, reaches the
-plugins: a plugin reads its options when tpm starts it. Measured with
-`set -g @thumbs-key T`: in `local.conf`, tmux-thumbs took C-Space T; below
-the appended line, the option was set and thumbs had already taken C-Space
-Space. A `set -g @plugin` line goes in your own file instead, above or below
+plugins: a plugin reads its options when tpm starts it. Measured with a
+plugin's key option: set in `local.conf`, the plugin took the new key; set
+below the appended line, the option was set and the plugin had already taken
+its own. tmux-fingers reads its options at the same point. A `set -g @plugin` line goes in your own file instead, above or below
 the appended line: tpm reads the plugin list from that file and the files it
 sources, and `local.conf` is one file further down.
 
@@ -189,7 +211,10 @@ and there the undo of vi keys leaves out `setw -g mode-keys emacs`. From
 tmux 3.8 such a server has the mouse on too, so there the mouse row changes
 nothing, and its undo turns the mouse off. Before 3.8 tmux neither
 underlines the active window nor has a theme of its own, and before 3.6 it
-has no scrollbar, so those rows change nothing there.
+has no scrollbar, so those rows change nothing there. The last five rows'
+undo lines were measured on 3.8 alone, but for the wheel row's second line,
+which acts only before 3.6 and was measured on 3.4: it puts back the bind
+tmux had from 3.2 to 3.5, where it is one.
 
 | What you notice | Undo |
 | --- | --- |
@@ -205,6 +230,11 @@ has no scrollbar, so those rows change nothing there.
 | after the prefix, on a client 60 columns or wider, the bar's right end lists a few keys in place of the clock until the next key lands | `set -gu @prefix-hint` |
 | menus and popups have rounded corners, and a menu's chosen row is the terminal's bright cyan | `set -gqu menu-border-lines`<br>`set -gqu popup-border-lines`<br>`set -gqu menu-selected-style` |
 | arrows on a pane's border point at the active pane | `setw -gqu pane-border-indicators` |
+| C-Space x and C-Space & close a pane or a window at once where every shell in it is at its prompt, and ask, in words, where a program runs | `bind -N "Kill the active pane" x confirm-before -p "kill-pane #P? (y/n)" kill-pane`<br>`bind -N "Kill current window" & confirm-before -p "kill-window #W? (y/n)" kill-window` |
+| C-Space w lists each window as the bar draws it: its mark, its name, its zoom | `bind -N "Choose a window from a list" w choose-tree -Zw` |
+| C-Space Space copies by hint letters, or says tmux-fingers is missing; tmux's own steps through the pane layouts | `bind -N "Select next layout" Space next-layout` |
+| the wheel sends arrow keys to a full-screen program that does not read the mouse | `bind -n WheelUpPane if -F "#{\|\|:#{alternate_on},#{pane_in_mode},#{mouse_any_flag}}" { send-keys -M } { copy-mode -e }`<br>`if -F "#{m/r:^(2[.]\|3[.][0-5][^0-9]),#{version}x}" 'bind -n WheelUpPane if -F "#{\|\|:#{pane_in_mode},#{mouse_any_flag}}" { send-keys -M } { copy-mode -e }'`<br>`unbind -n WheelDownPane` |
+| a window running a listed program carries its glyph before its name | `set -gu @glyph` |
 
 A tmux server keeps what it read until it stops, and reading the config again
 does not take back a line you deleted; the undo lines above unbind and reset

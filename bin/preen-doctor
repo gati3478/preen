@@ -656,7 +656,7 @@ else
   if [ -z "$installed" ] || [ -z "$broken" ]; then
     warn "could not determine cship version or blocked-upstream entry (installed='${installed:-?}' recorded='${broken:-?}') — re-check manually"
   elif [ "$installed" != "$broken" ]; then
-    warn "cship is $installed, recorded broken at $broken — re-check cship#194"
+    warn "cship is $installed, recorded broken at $broken — re-check docs/blocked-upstream.md"
   else
     ok "blocked-upstream entries unchanged"
   fi

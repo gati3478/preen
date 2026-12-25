@@ -19,11 +19,11 @@ directory.
 
 **Required**
 
-- **cship 1.8.2 or newer.** Either of its own routes:
+- **cship 2.1.0 or newer.** Either of its own routes:
   `curl -fsSL https://cship.dev/install.sh | bash` (the binary, a starter
   config, and the `settings.json` wiring) or `cargo install cship` (the
-  binary only). The floor is where per-window usage tokens and `CSHIP_ACCOUNT`
-  arrived.
+  binary only). The floor is where the token count's format and the compaction
+  counter arrived; an older cship prints `{used}k` as it stands.
 - **A Nerd Font in the terminal.** Built against FiraCode Nerd Font Mono
   (`brew install --cask font-fira-code-nerd-font`). Without one every icon is
   a blank cell, so nothing looks broken; the icons are simply not there.
@@ -45,20 +45,20 @@ prints without cship too, or with one below the floor, beside the two ways
 to install it.
 
 ```sh
-curl -fsSL https://raw.githubusercontent.com/gati3478/preen/v3.6.0/prompt/install.sh | bash -s -- --dry-run
+curl -fsSL https://raw.githubusercontent.com/gati3478/preen/v3.7.0/prompt/install.sh | bash -s -- --dry-run
 ```
 
 Then the install, one line, no clone:
 
 ```sh
-curl -fsSL https://raw.githubusercontent.com/gati3478/preen/v3.6.0/prompt/install.sh | bash
+curl -fsSL https://raw.githubusercontent.com/gati3478/preen/v3.7.0/prompt/install.sh | bash
 ```
 
 Or from a clone, `./prompt/install.sh`; `--help` is its manual. It
 
 1. finds cship — on `PATH`, or at `~/.local/bin/cship` or `~/.cargo/bin/cship`
    where its two installers put it — and refuses when there is none or it is
-   below 1.8.2; a dry run then skips the questions and prints the plan;
+   below 2.1.0; a dry run then skips the questions and prints the plan;
 2. asks whether to take `starship.toml` too, and what to call your account
    (next section);
 3. copies `cship.toml` to `~/.config/cship.toml`, a plain file: a different
@@ -89,7 +89,7 @@ answers one; with both answered nothing is asked, and with no terminal the
 defaults are taken — `starship.toml` left alone, the account module hidden:
 
 ```sh
-curl -fsSL https://raw.githubusercontent.com/gati3478/preen/v3.6.0/prompt/install.sh | bash -s -- --with-starship --account-label personal
+curl -fsSL https://raw.githubusercontent.com/gati3478/preen/v3.7.0/prompt/install.sh | bash -s -- --with-starship --account-label personal
 ./prompt/install.sh --no-starship --no-account
 ```
 
@@ -139,32 +139,38 @@ launcher that sets the variable per session.
 - **Line 2** — account label, model (per-family colour), reasoning effort
   (per-level colour), active agent; session duration right-aligned via
   `$fill`.
-- **Line 3** — 12-cell context bar, absolute token usage `43%(393k/1000k)`,
-  session cost, lines added/removed; 5-hour and 7-day usage windows
-  right-aligned, each with its absolute local reset time
-  (`72% → Tue 1:00 AM`).
+- **Line 3** — 12-cell context bar, tokens used (`393k`), how many times the
+  session has compacted, from the first time; session cost, lines
+  added/removed; 5-hour and 7-day usage windows right-aligned, each with its
+  absolute local reset time (`72% → Tue 1:00 AM`).
 
-Warn/critical thresholds: context 60/85 %, cost $2/$5, usage windows
+Warn/critical thresholds: context 60/85 %, cost $20/$50, usage windows
 70/90 % — gold at warn, bold red at critical, each a `warn_threshold` /
-`critical_threshold` pair in the file.
+`critical_threshold` pair in the file. The compaction counter turns gold at
+three.
+
+The context percentage counts against the window Claude Code auto-compacts
+in, 400K on a 1M model, and compaction runs near 92 % of it, so the bar is
+drawn full there (`full_at`); the number stays the real one. The share moves
+with the window — near 97 % at 1M — so after `/autocompact` set `full_at` to
+match, and with auto-compact off, remove it. Claude Code itself gives some
+sessions a larger window, such as one resumed past 400K tokens; there the bar
+fills a little before compaction.
 
 ## Why it is shaped this way
 
 cship renders what Claude Code pipes it on every refresh — rate limits, cost,
-context, model — and can fetch more through the OAuth API: per-model burn,
-extra usage, account info. That fetch reads the default keychain credential
-whatever `CLAUDE_CONFIG_DIR` says
-([cship#194](https://github.com/stephenleo/cship/issues/194)), so with several
-accounts all it feeds is the default account's. This layout takes nothing
-from it but the 5h/7d figures for the seconds before a session's first API
-response brings `rate_limits`, and the account module's name where the
-module is left to itself (above). A per-model line is left out for the same
-reason; with one account it is safe to add (`$cship.usage_limits.per_model`
-as a fourth line, plus the `opus_format` / `sonnet_format` / `cowork_format`
-/ `oauth_apps_format` / `extra_usage_format` entries). A failed fetch costs
-one render a 2 s stall, then a 30 s cooldown, never a broken row.
+context, model — and can fetch more through the OAuth API: a model's own
+weekly limit, extra usage, account info. This layout sets `stdin_only`, so
+the usage windows take nothing from that API: no keychain read, no network,
+and a faster render. Three things go with it. Line 3 has no per-model limit,
+no windows show before a session's first reply, and an idle session shows
+them as of its own last one. To have all three, remove `stdin_only` and add a
+token such as `$cship.usage_limits.fable` to line 3; it renders only on an
+account that has the limit. The one lookup left
+is the account module's name, where the module is left to itself (above).
 
-**The metrics line's content alone runs to about 100 cells**, so a window
+**The metrics line's content alone runs to about 90 cells**, so a window
 narrower than that plus the right margin overflows it however `width` is
 set.
 
@@ -190,8 +196,8 @@ set.
 ## Glyphs
 
 All icons are Nerd Font glyphs: microchip (model), speedometer (effort),
-account (account label), dollar (cost), clock (duration),
-hourglass (5h), calendar (7d).
+account (account label), compress arrows (compactions), dollar (cost), clock
+(duration), hourglass (5h), calendar (7d).
 
 > [!WARNING]
 > **Some tooling silently flattens these glyphs into spaces.**
@@ -216,8 +222,9 @@ hourglass (5h), calendar (7d).
 | gray (dim ink) | `#928374` |
 
 Model families: Fable `#8ec07c` · Opus `#83a598` · Sonnet `#d3869b` ·
-Haiku `#b8bb26`. The table is the whole theme; `background`, `bg1` and
-`gray` are the terminal's own, and no module here uses them.
+Haiku `#b8bb26`. The table is the whole theme; `background` and `bg1`
+are the terminal's own, and no module here uses them; `gray` draws the empty part
+of the context bar.
 
 ## Updating
 

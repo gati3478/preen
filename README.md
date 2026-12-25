@@ -34,16 +34,16 @@ such seam is copied where you have none, or replaced. Each page says which.
 | [`macos/`](macos/README.md) | System Settings, among them the Dock, Finder, the trackpad and the clock |
 
 The statusline's plan comes first, then its install. With
-[cship](https://github.com/stephenleo/cship) 1.8.2 or newer, both first ask
+[cship](https://github.com/stephenleo/cship) 2.1.0 or newer, both first ask
 whether to take `starship.toml` too and what to call your account; without
 it, the dry run says how to get it, and the install stops before any write.
 
 ```sh
-curl -fsSL https://raw.githubusercontent.com/gati3478/preen/v3.6.0/prompt/install.sh | bash -s -- --dry-run
+curl -fsSL https://raw.githubusercontent.com/gati3478/preen/v3.7.0/prompt/install.sh | bash -s -- --dry-run
 ```
 
 ```sh
-curl -fsSL https://raw.githubusercontent.com/gati3478/preen/v3.6.0/prompt/install.sh | bash
+curl -fsSL https://raw.githubusercontent.com/gati3478/preen/v3.7.0/prompt/install.sh | bash
 ```
 
 ## Take the setup

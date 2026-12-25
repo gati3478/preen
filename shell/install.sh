@@ -33,7 +33,7 @@ copied zshenv sets it, naming ~/.config/ripgrep/config, only where it is
 unset and that file is there. ~/.zprofile is never touched.
 
   from a clone:    ./shell/install.sh [flags]
-  from the mirror: curl -fsSL https://raw.githubusercontent.com/gati3478/preen/v3.6.0/shell/install.sh | bash
+  from the mirror: curl -fsSL https://raw.githubusercontent.com/gati3478/preen/v3.7.0/shell/install.sh | bash
 
 There is nothing to ask, so nothing is asked.
 
@@ -95,7 +95,7 @@ done
 # otherwise fetched from the mirror exactly as the configs are — same trust,
 # same mechanism — and checked for its marker line before it is sourced.
 PIECE="shell"   # this piece's path under the mirror root
-PREEN_REF=v3.6.0   # this installer's release: the tag it fetches from, and the helper's marker
+PREEN_REF=v3.7.0   # this installer's release: the tag it fetches from, and the helper's marker
 # A slash ending an override would double the one joined after it, and leave
 # a root taken from it a level too deep.
 trim_slash() { printf '%s' "$1" | sed 's#/*$##'; }   # trim_slash <url> → it with any trailing slash dropped
@@ -248,18 +248,22 @@ else
   echo "zsh not on PATH — installing anyway; these files are read the first time zsh starts. Without it nothing can say where zsh reads its zshrc, and no zsh file is checked for a parse"
 fi
 hl_dir=""
-for d in "$HL_PREFIX/share/zsh-syntax-highlighting" "$HOME/.zsh/zsh-syntax-highlighting"; do
+for d in "$HL_PREFIX/share/zsh-syntax-highlighting" "$HOME/.zsh/zsh-syntax-highlighting" /usr/share/zsh-syntax-highlighting; do
   if [ -f "$d/zsh-syntax-highlighting.zsh" ]; then hl_dir="$d"; break; fi
 done
 if [ -n "$hl_dir" ]; then
   echo "zsh-syntax-highlighting at $(short "$hl_dir")"
 else
-  echo "zsh-syntax-highlighting not found in $(short "$HL_PREFIX/share") or ~/.zsh, the two places the zshrc looks — without it the command line is not coloured as you type (brew install zsh-syntax-highlighting)"
+  echo "zsh-syntax-highlighting not found in $(short "$HL_PREFIX/share"), ~/.zsh or /usr/share, the places the zshrc looks — without it the command line is not coloured as you type (brew install zsh-syntax-highlighting)"
 fi
-if [ -f "$HL_PREFIX/share/zsh-autosuggestions/zsh-autosuggestions.zsh" ]; then
-  echo "zsh-autosuggestions at $(short "$HL_PREFIX/share/zsh-autosuggestions")"
+as_dir=""
+for d in "$HL_PREFIX/share/zsh-autosuggestions" /usr/share/zsh-autosuggestions; do
+  if [ -f "$d/zsh-autosuggestions.zsh" ]; then as_dir="$d"; break; fi
+done
+if [ -n "$as_dir" ]; then
+  echo "zsh-autosuggestions at $(short "$as_dir")"
 else
-  echo "zsh-autosuggestions not found in $(short "$HL_PREFIX/share"), where the zshrc looks — without it no suggestion is drawn ahead of the cursor (brew install zsh-autosuggestions)"
+  echo "zsh-autosuggestions not found in $(short "$HL_PREFIX/share") or /usr/share, the places the zshrc looks — without it no suggestion is drawn ahead of the cursor (brew install zsh-autosuggestions)"
 fi
 # A tool is looked for where a zsh that read the copied zshenv finds it, not
 # on this shell's PATH alone: find_tool's directories.

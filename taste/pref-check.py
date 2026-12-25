@@ -656,7 +656,16 @@ def _kitty_bindings(path, key):
     (`mouse_map button-name event-type modes action`): `left click` and
     `left press` are different bindings and both are live.
 
-    Flags are stripped from the IDENTITY while the whole line stays the VALUE.
+    A `--when-focus-on` condition is part of a `map`'s identity. kitty keeps
+    every line on a key and fires the last one that applies to the focused
+    window (keys.py `matching_key_actions`, 0.51.1): a conditional line after
+    the plain one leaves both live, each in its own windows, and a plain line
+    after a conditional one ends it, as it does here. Two conditions that
+    overlap are both kept: which fires depends on the window, which no file
+    says.
+
+    Every other flag is stripped from the IDENTITY while the whole line stays
+    the VALUE.
     That makes a mode-scoped mapping collide with a global one on the same key,
     which is wrong — but wrong in the safe direction: the surviving value still
     carries its flags, so an exact or substring matcher fails rather than
@@ -688,12 +697,17 @@ def _kitty_bindings(path, key):
         except ValueError:
             tokens = str(value).split()
         rest = []
+        when = ""
         i = 0
         while i < len(tokens):
             t = tokens[i]
             if not t.startswith("-"):
                 rest = tokens[i:]
                 break
+            if t.startswith("--when-focus-on="):
+                when = t.split("=", 1)[1]
+            elif t == "--when-focus-on" and i + 1 < len(tokens):
+                when = tokens[i + 1]
             if "=" not in t:
                 i += 1  # a bare option's value is the next token, not the key spec
             i += 1
@@ -701,6 +715,11 @@ def _kitty_bindings(path, key):
             continue
         if key == "map":
             ident = _kitty_keyspec(rest[0], kitty_mod)
+            if when:
+                ident += " when " + when
+            else:
+                for earlier in [k for k in live if k.startswith(ident + " when ")]:
+                    del live[earlier]
         else:
             # button, event, modes — a partial line cannot be resolved, so it
             # keys on what it has rather than colliding with a complete one.
@@ -1305,6 +1324,68 @@ def _tmux_key_norm(stroke):
     return "".join(sorted(mods)) + "|" + rest
 
 
+def _tmux_bind_lines(path, host=None):
+    """Yield (is_bind, table, clears_table, rest, depth, head) for every `bind`
+    and `unbind` a file holds, `rest` being the keystroke and its command.
+
+    The flag rules are read_tmux_bind's, whose docstring says why each is so;
+    spec-gaps.py walks the same lines to list the keys no row names.
+    """
+    for parts, segment, depth in _tmux_segments(path, host):
+        head = parts[0]
+        if head in TMUX_INLINE_IF and TMUX_BIND_WORD.search(segment):
+            raise ReadError(
+                f"{os.path.basename(path)} binds a key inside `{head}`, a condition this "
+                "reader cannot evaluate — and silence here would read as 'not bound', "
+                "which is a want_absent's PASSING answer"
+            )
+        is_bind = head in TMUX_BIND
+        if not is_bind and head not in TMUX_UNBIND:
+            continue
+
+        explicit_table, root_flag, clears_table, idx = None, False, False, 1
+        while idx < len(parts) and parts[idx].startswith("-") and parts[idx] != "-":
+            token = parts[idx]
+            idx += 1
+            chars, pos = token[1:], 0
+            while pos < len(chars):
+                ch = chars[pos]
+                # -T and -N take an argument: the REST of this token if there
+                # is one, else the next token. Clustering is legal —
+                # `bind -rT prefix h` and `bind -N'note' g` are both real —
+                # and reading the cluster as one opaque flag would take the
+                # argument for the keystroke, so the binding would vanish and
+                # a want_absent row go green over a binding that is there.
+                if ch in "TN":
+                    arg = chars[pos + 1:]
+                    if not arg:
+                        if idx >= len(parts):
+                            raise ReadError(
+                                f"`{head} -{ch}` is missing its argument: {segment[:60]}"
+                            )
+                        arg = parts[idx]
+                        idx += 1
+                    if ch == "T":
+                        explicit_table = arg
+                    break               # the rest of the token was the argument
+                if ch == "a":
+                    clears_table = True
+                elif ch == "n":
+                    root_flag = True
+                pos += 1
+
+        # -T wins over -n: `bind -nT copy-mode-vi X` lands in copy-mode-vi,
+        # measured against tmux on both installed versions.
+        if explicit_table is not None:
+            table = explicit_table
+        elif root_flag:
+            table = "root"
+        else:
+            table = "prefix"
+
+        yield is_bind, table, clears_table, parts[idx:], depth, head
+
+
 def read_tmux_bind(path, key, accumulate=False, host=None, **_opts):
     """`bind [-nr] [-T table] key command…` — the key table, which read_tmux cannot see.
 
@@ -1373,58 +1454,7 @@ def read_tmux_bind(path, key, accumulate=False, host=None, **_opts):
     stroke_norm = _tmux_key_norm(stroke_want)
 
     found = []
-    for parts, segment, depth in _tmux_segments(path, host):
-        head = parts[0]
-        if head in TMUX_INLINE_IF and TMUX_BIND_WORD.search(segment):
-            raise ReadError(
-                f"{os.path.basename(path)} binds a key inside `{head}`, a condition this "
-                "reader cannot evaluate — and silence here would read as 'not bound', "
-                "which is a want_absent's PASSING answer"
-            )
-        is_bind = head in TMUX_BIND
-        if not is_bind and head not in TMUX_UNBIND:
-            continue
-
-        explicit_table, root_flag, clears_table, idx = None, False, False, 1
-        while idx < len(parts) and parts[idx].startswith("-") and parts[idx] != "-":
-            token = parts[idx]
-            idx += 1
-            chars, pos = token[1:], 0
-            while pos < len(chars):
-                ch = chars[pos]
-                # -T and -N take an argument: the REST of this token if there
-                # is one, else the next token. Clustering is legal —
-                # `bind -rT prefix h` and `bind -N'note' g` are both real —
-                # and reading the cluster as one opaque flag would take the
-                # argument for the keystroke, so the binding would vanish and
-                # a want_absent row go green over a binding that is there.
-                if ch in "TN":
-                    arg = chars[pos + 1:]
-                    if not arg:
-                        if idx >= len(parts):
-                            raise ReadError(
-                                f"`{head} -{ch}` is missing its argument: {segment[:60]}"
-                            )
-                        arg = parts[idx]
-                        idx += 1
-                    if ch == "T":
-                        explicit_table = arg
-                    break               # the rest of the token was the argument
-                if ch == "a":
-                    clears_table = True
-                elif ch == "n":
-                    root_flag = True
-                pos += 1
-
-        # -T wins over -n: `bind -nT copy-mode-vi X` lands in copy-mode-vi,
-        # measured against tmux on both installed versions.
-        if explicit_table is not None:
-            table = explicit_table
-        elif root_flag:
-            table = "root"
-        else:
-            table = "prefix"
-
+    for is_bind, table, clears_table, rest, depth, head in _tmux_bind_lines(path, host):
         if clears_table:
             # Scoped to the table it names: `unbind -a -T copy-mode-vi` says
             # nothing about the prefix table.
@@ -1435,7 +1465,6 @@ def read_tmux_bind(path, key, accumulate=False, host=None, **_opts):
                 "determines what that table holds"
             )
 
-        rest = parts[idx:]
         if not rest or table != table_want or _tmux_key_norm(rest[0]) != stroke_norm:
             continue
 

@@ -15,7 +15,7 @@ alone. Copies, never symlinks, and nothing here points back at this repo
 afterwards.
 
   from a clone:    ./prompt/install.sh [flags]
-  from the mirror: curl -fsSL https://raw.githubusercontent.com/gati3478/preen/v3.6.0/prompt/install.sh | bash -s -- [flags]
+  from the mirror: curl -fsSL https://raw.githubusercontent.com/gati3478/preen/v3.7.0/prompt/install.sh | bash -s -- [flags]
 
 It asks two questions when it has a terminal to ask on and a cship it can
 use. The first two flag pairs below answer one each; with both answered it
@@ -95,7 +95,7 @@ done
 # otherwise fetched from the mirror exactly as the configs are — same trust,
 # same mechanism — and checked for its marker line before it is sourced.
 PIECE="prompt"   # this piece's path under the mirror root
-PREEN_REF=v3.6.0   # this installer's release: the tag it fetches from, and the helper's marker
+PREEN_REF=v3.7.0   # this installer's release: the tag it fetches from, and the helper's marker
 # A slash ending an override would double the one joined after it, and leave
 # a root taken from it a level too deep.
 trim_slash() { printf '%s' "$1" | sed 's#/*$##'; }   # trim_slash <url> → it with any trailing slash dropped
@@ -134,7 +134,7 @@ fi
 # shellcheck source=../lib/install.sh
 . "$LIB"
 
-CSHIP_FLOOR="1.8.2"   # per-window usage tokens and CSHIP_ACCOUNT arrived here
+CSHIP_FLOOR="2.1.0"   # the token count's {used} and the compaction counter arrived here; an older cship prints "{used}k"
 REFRESH_SECONDS=60    # re-render on a timer, so the clock and windows move while idle
 CONFIG_DIR="$HOME/.config"
 CLAUDE_DIR="${CLAUDE_CONFIG_DIR:-$HOME/.claude}"   # Claude Code's own override for where settings.json lives
@@ -170,8 +170,8 @@ $cship_routes"
 else
   case "$cship_bin" in /*) ;; *) cship_bin="$(cd "$(dirname "$cship_bin")" && pwd)/${cship_bin##*/}" ;; esac   # a relative PATH entry
   cship_version="$("$cship_bin" --version 2>/dev/null | awk '{ print $2 }' || true)"   # a failing --version must not end the run
-  # cship 1.8.3 prints a bare `1.8.3`. If upstream ever tags with a `v`, the
-  # comparison below would sort `v1.9.0` under `1.8.2` and refuse every
+  # cship 2.2.0 prints a bare `2.2.0`. If upstream ever tags with a `v`, the
+  # comparison below would sort `v2.3.0` under `2.1.0` and refuse every
   # install — telling an adopter their NEWER cship is too old.
   cship_version="${cship_version#v}"
   if [ -z "$cship_version" ] || ! version_ge "$cship_version" "$CSHIP_FLOOR"; then

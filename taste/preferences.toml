@@ -911,11 +911,12 @@ target = "tmux"
 key = "window-status-current-style"
 want = "default"
 
-# The active pane's border, the twin of kitty's active_border_color.
+# The active pane's border, the twin of kitty's active_border_color; gold
+# while the pane is in copy mode, where keys go to tmux (pref.tmux_mode_shown).
 [pref.terminal_palette.targets.tmux_active_border]
 target = "tmux"
 key = "pane-active-border-style"
-want = "fg=#8ec07c"
+want = "fg=#{?pane_in_mode,#fabd2f,#8ec07c}"
 
 # ── Editor theme ───────────────────────────────────────────────────────────────
 
@@ -1138,6 +1139,46 @@ why = "What a close can lose is the program — a Claude Code session, a build, 
 key = "confirm_os_window_close"
 want = "-1"
 unset_reads_default = true
+
+# tmux's own close keys ask every time, by the command's name. Here a pane at
+# its shell's prompt closes, and one running a program is asked about by that
+# program's name; a window asks when any of its panes runs one. A pane's
+# program is read off its foreground command, where kitty reads the shell's
+# marks.
+[pref.close_confirmation.targets.tmux]
+key = "@at-prompt"
+want = "#{m/r:^-?(zsh|bash|fish|sh)$,#{pane_current_command}}"
+
+[pref.close_confirmation.targets.tmux_pane]
+target = "tmux_keys"
+key = "prefix/x"
+want = "if #{E:@pane-idle} kill-pane confirm-before -p 'Close this pane and end #{E:@program}? (y/n)' kill-pane"
+
+[pref.close_confirmation.targets.tmux_window]
+target = "tmux_keys"
+key = "prefix/&"
+want = "if #{E:@window-idle} kill-window confirm-before -p 'Close this window and what runs in it? (y/n)' kill-window"
+
+# At its prompt is three tests: the pane's command is a shell by name, that
+# shell's process group is the terminal's foreground one, and it has no
+# child. A script run in the foreground is a shell by name too, in a group
+# of its own; a job in the background or a stopped editor is a child.
+[pref.close_confirmation.targets.tmux_pane_idle]
+target = "tmux"
+key = "@pane-idle"
+want = "#{?#{E:@at-prompt},test \"$(ps -o tpgid= -p #{pane_pid} | tr -d \" \")\" = #{pane_pid} && ! pgrep -P #{pane_pid} >/dev/null,false}"
+
+[pref.close_confirmation.targets.tmux_window_idle]
+target = "tmux"
+key = "@window-idle"
+want = "#{P:#{?#{E:@at-prompt},test \"$(ps -o tpgid= -p #{pane_pid} | tr -d \" \")\" = #{pane_pid} && ! pgrep -P #{pane_pid} >/dev/null && ,false && }}true"
+
+# The program's name as the question draws it: a # doubled, or #[…] in a
+# name would be drawn as a style.
+[pref.close_confirmation.targets.tmux_program]
+target = "tmux"
+key = "@program"
+want = "#{?#{E:@at-prompt},its jobs,#{s/(#)/\\1\\1/:pane_current_command}}"
 
 # ── Window chrome ──────────────────────────────────────────────────────────────
 
@@ -1576,10 +1617,139 @@ want_any = "--allow-fallback=shifted,ascii cmd+t launch --type=tab --cwd=last_re
 
 # The tmux twin: windows are named by their directory basename and numbered
 # from 1 with no gaps — index plus working directory, the same identity rule.
-# set-titles-string hands the same answer up to kitty's titlebar.
+# set-titles-string hands the same answer up to kitty's titlebar. Home is ~,
+# as the prompt and kitty's tab have it, and not the account's name. A
+# program's glyph goes before it (window_glyphs).
 [pref.tab_identity.targets.tmux]
 key = "automatic-rename-format"
-want = "#{b:pane_current_path}"
+want = "#{E:@glyph}#{?#{==:#{pane_current_path},$HOME},~,#{b:pane_current_path}}"
+
+[pref.window_glyphs]
+value = "A window running an editor, a pager, a remote shell or a long tool shows that program's glyph before its name; a shell at its prompt shows none"
+why = "The bar names a window by its directory, which says where and not what: two windows in one project read alike while one is in an editor and one on another machine. A glyph says it in one column, and only where there is something to say. tmux looks the glyph up itself, an option named for the program, so nothing runs to draw it."
+
+# The lookup: the program's name makes an option's name, and that option's
+# value, with a space after it, goes before the directory. The name loses a
+# version at its end first, so python3.12 reads python's.
+[pref.window_glyphs.targets.tmux_lookup]
+target = "tmux"
+key = "@glyph"
+want = "#{?#{E:##{@glyph-#{s/[0-9.]+$//:#{s/[^A-Za-z0-9._+-]//:pane_current_command}}#}},#{E:##{@glyph-#{s/[0-9.]+$//:#{s/[^A-Za-z0-9._+-]//:pane_current_command}}#}} ,}"
+
+[pref.window_glyphs.targets.tmux_vim]
+target = "tmux"
+key = "@glyph-vim"
+want = ""
+
+[pref.window_glyphs.targets.tmux_nvim]
+target = "tmux"
+key = "@glyph-nvim"
+want = ""
+
+[pref.window_glyphs.targets.tmux_nano]
+target = "tmux"
+key = "@glyph-nano"
+want = ""
+
+[pref.window_glyphs.targets.tmux_pico]
+target = "tmux"
+key = "@glyph-pico"
+want = ""
+
+[pref.window_glyphs.targets.tmux_less]
+target = "tmux"
+key = "@glyph-less"
+want = ""
+
+[pref.window_glyphs.targets.tmux_man]
+target = "tmux"
+key = "@glyph-man"
+want = ""
+
+[pref.window_glyphs.targets.tmux_ssh]
+target = "tmux"
+key = "@glyph-ssh"
+want = "󰣀"
+
+[pref.window_glyphs.targets.tmux_mosh_client]
+target = "tmux"
+key = "@glyph-mosh-client"
+want = "󰣀"
+
+[pref.window_glyphs.targets.tmux_git]
+target = "tmux"
+key = "@glyph-git"
+want = ""
+
+[pref.window_glyphs.targets.tmux_lazygit]
+target = "tmux"
+key = "@glyph-lazygit"
+want = ""
+
+[pref.window_glyphs.targets.tmux_python]
+target = "tmux"
+key = "@glyph-python"
+want = ""
+
+[pref.window_glyphs.targets.tmux_python_app]
+target = "tmux"
+key = "@glyph-Python"
+want = ""
+
+[pref.window_glyphs.targets.tmux_node]
+target = "tmux"
+key = "@glyph-node"
+want = ""
+
+[pref.window_glyphs.targets.tmux_cargo]
+target = "tmux"
+key = "@glyph-cargo"
+want = ""
+
+[pref.window_glyphs.targets.tmux_java]
+target = "tmux"
+key = "@glyph-java"
+want = ""
+
+[pref.window_glyphs.targets.tmux_docker]
+target = "tmux"
+key = "@glyph-docker"
+want = ""
+
+[pref.window_glyphs.targets.tmux_docker_tools]
+target = "tmux"
+key = "@glyph-docker-tools"
+want = ""
+
+[pref.window_glyphs.targets.tmux_psql]
+target = "tmux"
+key = "@glyph-psql"
+want = ""
+
+[pref.window_glyphs.targets.tmux_btop]
+target = "tmux"
+key = "@glyph-btop"
+want = ""
+
+[pref.window_glyphs.targets.tmux_htop]
+target = "tmux"
+key = "@glyph-htop"
+want = ""
+
+[pref.window_glyphs.targets.tmux_top]
+target = "tmux"
+key = "@glyph-top"
+want = ""
+
+[pref.window_glyphs.targets.tmux_make]
+target = "tmux"
+key = "@glyph-make"
+want = ""
+
+[pref.window_glyphs.targets.tmux_gnumake]
+target = "tmux"
+key = "@glyph-gnumake"
+want = ""
 
 [pref.tab_identity.targets.tmux_index]
 target = "tmux"
@@ -2193,7 +2363,7 @@ want = "bottom"
 
 [pref.narrow_status_bar]
 value = "under 60 columns a client's bar drops what tells a phone nothing new, for the windows"
-why = "A folded phone shows ~45 columns. The session is always `remote`, the Mac's save mark is a constant, and its clock repeats the phone's. `#{client_width}` is read per client, so a wide client on the same session keeps the whole bar."
+why = "A folded phone shows 32 to 45 columns. The session is always `remote`, the Mac's save mark says what is nearly always so, and its clock repeats the phone's; saves that stopped are news at any width, and keep the mark alone (pref.tmux_saves_shown). `#{client_width}` is read per client, so a wide client on the same session keeps the whole bar."
 
 # Pinned whole, both sides: the wide branch is the full bar, byte for byte.
 [pref.narrow_status_bar.targets.tmux]
@@ -2203,7 +2373,29 @@ want = "#[bg=#fabd2f,fg=#1d2021,bold]#{?client_prefix, … ,#{?#{e|<:#{client_wi
 [pref.narrow_status_bar.targets.tmux_right]
 target = "tmux"
 key = "status-right"
-want = "#{?#{e|<:#{client_width},60},,#{?#{&&:#{client_prefix},#{@prefix-hint}},#{E:@prefix-hint},#[fg=#b8bb26]#{continuum_status} #[fg=#928374]%-I:%M %p }}"
+want = "#{?#{e|<:#{client_width},60},#{?#{T:@save-stale},#[fg=#fb4934]\\uf0c7 ,},#{?#{&&:#{client_prefix},#{@prefix-hint}},#{E:@prefix-hint},#{?#{||:#{@continuum-save-last-timestamp},#{@saves-wanted}},#{?#{T:@save-stale},#[fg=#fb4934]\\uf0c7 saves stopped ,#[fg=#b8bb26]\\uf0c7 },}#[fg=#928374]%-I:%M %p }}"
+
+[pref.tmux_saves_shown]
+value = "the bar's save mark turns red and says so once the session's saves stopped, and a reload that drops them says so"
+why = "Proactive: a save that stopped is found at the next restart, when the session it would have restored is gone. continuum saves from a job on the bar, only while a client is attached, and a reload that finds another tmux server running leaves the job off. continuum's own mark printed its interval whether or not a save ever landed."
+
+# Stopped is no save for two and a half intervals of this client's stay, or
+# continuum installed and never begun; empty where it is not installed, so a
+# host without it draws nothing.
+[pref.tmux_saves_shown.targets.tmux]
+key = "@save-stale"
+want = "#{?#{@continuum-save-last-timestamp},#{e|>:#{e|-:%s,#{?#{e|>:#{client_created},#{@continuum-save-last-timestamp}},#{client_created},#{@continuum-save-last-timestamp}}},#{e|*:#{@continuum-save-interval},150}},#{@saves-wanted}}"
+
+[pref.tmux_saves_shown.targets.tmux_reload_says]
+target = "tmux_keys"
+key = "prefix/r"
+want_contains = "display-message -d 8000 'Saves stopped. Reload again once no other tmux is running'"
+
+# The reload's test: the job is on the bar again, or continuum is not installed.
+[pref.tmux_saves_shown.targets.tmux_reload_reads_the_bar]
+target = "tmux_keys"
+key = "prefix/r"
+want_contains = "if -F #{||:#{==:#{@saves-wanted},},#{m:*continuum_save.sh*,#{status-right}}} display-message 'Config reloaded'"
 
 # kitty's bar. The style row hands the drawing to tab_bar.py, and the rows on
 # kitty_tabs read it off rendered bars. The edge, the margins and the title
@@ -3101,6 +3293,33 @@ target = "cship"
 key = "cship.account.disabled"
 want_absent = "true"
 
+# The same switch on the modules pref.statusline_context, _cost and
+# _session_only set.
+[pref.gates.targets.cship_context_bar]
+target = "cship"
+key = "cship.context_bar.disabled"
+want_absent = "true"
+
+[pref.gates.targets.cship_used_tokens]
+target = "cship"
+key = "cship.context_window.used_tokens.disabled"
+want_absent = "true"
+
+[pref.gates.targets.cship_compactions]
+target = "cship"
+key = "cship.compactions.disabled"
+want_absent = "true"
+
+[pref.gates.targets.cship_cost]
+target = "cship"
+key = "cship.cost.disabled"
+want_absent = "true"
+
+[pref.gates.targets.cship_usage_limits]
+target = "cship"
+key = "cship.usage_limits.disabled"
+want_absent = "true"
+
 [pref.shell_history]
 value = "100,000 lines, shared, deduplicated, timestamped"
 why = "History is a queryable record, not a convenience: shared across sessions, big enough to hold months, deduplicated so Up is signal, timestamped so imports keep real dates."
@@ -3830,7 +4049,7 @@ key = "@prefix-hint"
 want_contains = "#{?#{e|<:#{client_width},90},,#[fg=#fabd2f]| -#[fg=#928374] split"
 
 [pref.tmux_menus_rounded]
-value = "menus and popups have rounded borders, and a menu's chosen row is the active window's aqua"
+value = "menus and popups have rounded borders, and the chosen row of a menu or a list is the active window's aqua"
 why = "The chosen row is the active thing, as the aqua pill and the aqua pane border are. Named as an ANSI colour, so a terminal's theme reaches it as it reaches tmux's other colours (theme terminal)."
 
 [pref.tmux_menus_rounded.targets.tmux]
@@ -3847,6 +4066,18 @@ target = "tmux"
 key = "menu-selected-style"
 want = "bg=brightcyan,fg=black"
 
+# The list of windows (prefix w) and the active pane's number (prefix q):
+# tmux ships yellow for the first and red for the second.
+[pref.tmux_menus_rounded.targets.tmux_list_row]
+target = "tmux"
+key = "tree-mode-selection-style"
+want = "bg=brightcyan,fg=black"
+
+[pref.tmux_menus_rounded.targets.tmux_pane_number]
+target = "tmux"
+key = "display-panes-active-colour"
+want = "brightcyan"
+
 [pref.tmux_active_pane_arrows]
 value = "arrows on a pane's border point at the active pane"
 why = "Of two panes tmux colours half of the border they share for the active one, which has to be learned; an arrow points."
@@ -3854,6 +4085,27 @@ why = "Of two panes tmux colours half of the border they share for the active on
 [pref.tmux_active_pane_arrows.targets.tmux]
 key = "pane-border-indicators"
 want = "both"
+
+[pref.tmux_window_list]
+value = "the list of windows draws a window as its pill does: its mark, its name, its zoom"
+why = "One drawing of a window everywhere. tmux's own list row is the name, tmux's flags and the pane's title in quotes, and it dropped the mark that says which window waits: the list is where a window is chosen. The mark is a format a host sets (`@window-mark`), so a host that sets none draws the name alone."
+
+[pref.tmux_window_list.targets.tmux]
+key = "@tree-format"
+want = "#{?pane_format,#{pane_current_command},#{?window_format,#{E:@window-mark}#{window_name}#{?window_zoomed_flag, \\uf065,},#{session_windows} windows#{?session_attached, (attached),}}}"
+
+[pref.tmux_window_list.targets.tmux_key]
+target = "tmux_keys"
+key = "prefix/w"
+want = "choose-tree -Zw -F #{E:@tree-format}"
+
+[pref.tmux_mode_shown]
+value = "the active pane's border turns gold while the pane is in copy mode"
+why = "State stays on screen. In copy mode keys go to tmux and not the program, and the one sign was a position counter in the pane's corner. Gold is the prefix's colour on the bar: both mean tmux has the keys."
+
+[pref.tmux_mode_shown.targets.tmux]
+key = "pane-active-border-style"
+want_contains = "#{?pane_in_mode,#fabd2f,"
 
 [pref.tmux_zoom_shown]
 value = "a zoomed window says so after its name"
@@ -4020,10 +4272,12 @@ target = "tmux_keys"
 key = "copy-mode-vi/v"
 want = "send-keys -X begin-selection"
 
+# With nothing selected `y` leaves copy mode and copies nothing: tmux's own
+# copy-pipe would pipe an empty selection and the bar would claim a copy.
 [pref.tmux_keys.targets.tmux_copy_yank]
 target = "tmux_keys"
 key = "copy-mode-vi/y"
-want = "send-keys -X copy-pipe-and-cancel pbcopy"
+want = "if -F #{selection_present} send-keys -X copy-pipe-and-cancel pbcopy ; display-message -d 1500 '#{E:@copied}' send-keys -X cancel"
 
 # tmux ships `prefix` + ctrl+arrow as a 1-cell resize, finer than the 5 that
 # option+arrow gives. Half of it never arrives.
@@ -4042,27 +4296,84 @@ target = "tmux_keys"
 key = "copy-mode-vi/MouseDragEnd1Pane"
 want_contains = "copy-pipe-and-cancel pbcopy"
 
-[pref.quick_copy_hints]
-value = "URLs, paths and SHAs (among thumbs' default patterns) copy by hint letters — prefix+Space"
-why = "thumbs paints hint letters over on-screen matches; two keystrokes copy without touching the mouse or leaving the pane. The SSH twin of kitty's clickable affordances."
+[pref.copy_says_so]
+value = "a copy says so on the bar, with its first words"
+why = "A quiet confirmation that something worked (the core, 21-12-2026). A copy in tmux leaves the screen as it was, and over mosh the clipboard it reached is another device's: nothing showed that it landed, or what. The message is the buffer's own first words, for a second and a half."
 
-[pref.quick_copy_hints.targets.tmux]
-key = "@plugin"
-accumulate = true
-want_any_contain = "tmux-thumbs"
+[pref.copy_says_so.targets.tmux]
+key = "@copied"
+want = "Copied: #{=/40/…:#{s/(#)/\\1\\1/:buffer_sample}}"
 
-[pref.quick_copy_hints.targets.tmux_key]
+[pref.copy_says_so.targets.tmux_yank]
+target = "tmux_keys"
+key = "copy-mode-vi/y"
+want_contains = "display-message -d 1500 '#{E:@copied}'"
+
+[pref.copy_says_so.targets.tmux_drag]
+target = "tmux_keys"
+key = "copy-mode-vi/MouseDragEnd1Pane"
+want_contains = "display-message -d 1500 #{E:@copied}"
+
+# tmux-fingers' own notice is off by default, and its action is replaced.
+[pref.copy_says_so.targets.tmux_hint]
 target = "tmux"
-key = "@thumbs-key"
-want = "Space"
+key = "@fingers-main-action"
+want_contains = "display-message -d 1500 \"#{E:@copied}\""
 
-# The pick reaches the attached terminal too: set-buffer -w writes it over
-# OSC 52, which a phone over mosh receives; thumbs' own @thumbs-osc52 does
-# not.
+[pref.quick_copy_hints]
+value = "URLs, paths and hashes on screen copy by hint letters — prefix+Space"
+why = "tmux-fingers paints hint letters over on-screen matches; two keystrokes copy without touching the mouse or leaving the pane. The SSH twin of kitty's clickable affordances. A maintained program of the package manager's, where the plugin it replaced (tmux-thumbs) had no commit since March 2023."
+
+# The key is bound here, to an alias the menu runs too: the program's own
+# bind names the path of the version that made it, which an upgrade removes.
+# Without the program the key says how to get it.
+[pref.quick_copy_hints.targets.tmux_key]
+target = "tmux_keys"
+key = "prefix/Space"
+want = "copy-by-hint"
+
+[pref.quick_copy_hints.targets.tmux_alias]
+target = "tmux"
+key = "command-alias[102]"
+want = "copy-by-hint=if-shell 'command -v tmux-fingers' \"run-shell -b 'tmux-fingers start #{pane_id}'\" \"display-message -d 6000 'Hints need tmux-fingers: brew install tmux-fingers, then prefix r'\""
+
+[pref.quick_copy_hints.targets.tmux_own_bind]
+target = "tmux"
+key = "@fingers-enable-bindings"
+want = "0"
+
+# The pick reaches the attached terminal too: load-buffer -w writes it over
+# OSC 52, which a phone over mosh receives, and pbcopy takes it on this Mac.
 [pref.quick_copy_hints.targets.tmux_clipboard]
 target = "tmux"
-key = "@thumbs-command"
-want_contains = "tmux set-buffer -w"
+key = "@fingers-main-action"
+want = "tmux load-buffer -w - ; run-shell \"tmux save-buffer - | pbcopy\" ; display-message -d 1500 \"#{E:@copied}\""
+
+# The terminal's own colours by number, aqua letters on gold matches: the
+# program refuses a hex value.
+[pref.quick_copy_hints.targets.tmux_hint_style]
+target = "tmux"
+key = "@fingers-hint-style"
+want = "fg=colour14,bold"
+
+[pref.quick_copy_hints.targets.tmux_match_style]
+target = "tmux"
+key = "@fingers-highlight-style"
+want = "fg=colour11"
+
+[pref.wheel_in_pagers]
+value = "The wheel, or a drag on a touch screen, scrolls a pager or a manual page inside tmux"
+why = "tmux's own wheel bind hands a full-screen program the mouse event, which one that never asked for the mouse ignores: less and man stood still under the wheel, and on the phone under a finger. Arrow keys reach them. Where a program reads the mouse, and at a shell, tmux's own behaviour holds."
+
+[pref.wheel_in_pagers.targets.tmux_up]
+target = "tmux_keys"
+key = "root/WheelUpPane"
+want = "if -F #{||:#{pane_in_mode},#{mouse_any_flag}} send-keys -M if -F '#{alternate_on}' 'send-keys -N 3 Up' 'copy-mode -e'"
+
+[pref.wheel_in_pagers.targets.tmux_down]
+target = "tmux_keys"
+key = "root/WheelDownPane"
+want = "if -F #{||:#{pane_in_mode},#{mouse_any_flag}} send-keys -M if -F '#{alternate_on}' 'send-keys -N 3 Down'"
 
 # The one surface where vi idiom was CHOSEN against both the shipped
 # default (emacs) and the non-modal criterion — a documented exception,
@@ -4257,14 +4568,68 @@ target = "cship"
 key = "cship.lines.0"
 want = "$directory$git_branch$git_commit$git_state$git_status$python$java$kotlin$gradle$rust$nodejs"
 
-# Line 3's usage windows are two tokens, each coloured by its own utilisation
-# (cship 1.8.2). The composite painted both with max(5h, 7d) — measured on the
+# Line 3's usage windows are two tokens, each coloured by its own utilisation.
+# The composite painted both with max(5h, 7d) — measured on the
 # sample payload 11-09-2026: 5h at 34% wore 7d's warn colour. Asserted as a
 # pair so a revert to the composite, or a lost window, fails the row.
 [pref.prompt_curated.targets.cship_line3_windows]
 target = "cship"
 key = "cship.lines.2"
 want_contains = "$cship.usage_limits.session   $cship.usage_limits.weekly"
+
+# Without this key every render that draws a usage window reads the keychain,
+# and cship polls the usage API.
+[pref.statusline_session_only]
+value = "the statusline's usage windows come from the session alone: no keychain read, no network"
+why = "The 5h and 7d windows arrive in the JSON Claude Code pipes in, and whatever launches claude states the account. The price is accepted: no weekly limit of a model's own, which only the usage API has, an idle session shows the windows as of its own last reply, and a new one shows none before its first."
+
+[pref.statusline_session_only.targets.cship]
+key = "cship.usage_limits.stdin_only"
+want = "true"
+
+[pref.statusline_context]
+value = "the context part says how near compaction is"
+why = "Compaction is what ends a stretch of work, and it runs near 92% of the default 400K auto-compact window, so a bar scaled to 100% never fills. The count stands alone because cship's default sets it over the model's full window, which the percentage beside it does not count. How often a session has compacted says when to start a fresh one."
+
+[pref.statusline_context.targets.cship_full_at]
+target = "cship"
+key = "cship.context_bar.full_at"
+want = "92"
+
+[pref.statusline_context.targets.cship_track]
+target = "cship"
+key = "cship.context_bar.track_style"
+want = "fg:#928374"
+
+[pref.statusline_context.targets.cship_used]
+target = "cship"
+key = "cship.context_window.used_tokens.format"
+want = "{used}k"
+
+# The two tokens touch: the gap is in the counter's format, so it goes with it.
+[pref.statusline_context.targets.cship_compactions]
+target = "cship"
+key = "cship.lines.2"
+want_contains = "$cship.context_window.used_tokens$cship.compactions"
+
+[pref.statusline_context.targets.cship_compactions_warn]
+target = "cship"
+key = "cship.compactions.warn_threshold"
+want = "3"
+
+[pref.statusline_cost]
+value = "the cost's colour marks an unusual session"
+why = "A warning that is on half the time says nothing: at $2 and $5 nearly half the sessions measured ended red. The figure is list price, not a bill."
+
+[pref.statusline_cost.targets.cship_warn]
+target = "cship"
+key = "cship.cost.warn_threshold"
+want = "20"
+
+[pref.statusline_cost.targets.cship_critical]
+target = "cship"
+key = "cship.cost.critical_threshold"
+want = "50"
 
 # Two lines: the width left for typing never depends on the directory or the
 # branch. In one deep repo a one-line prompt took 70 cells before the cursor,
@@ -4381,16 +4746,11 @@ target = "starship"
 evidence = "starship 1.26.0 reads the Kotlin version from `kotlinc` on PATH — `starship module kotlin` prints the badge alone here — and this machine's Kotlin is Gradle's embedded compiler, which installs no kotlinc; the module's format asks for no version"
 
 # The one thing on the statusline that identifies the SESSION rather than the
-# work inside it. cship cannot source it: its own lookup reads the unsuffixed
-# `Claude Code-credentials` keychain entry whatever CLAUDE_CONFIG_DIR says
-# (cship#194, open at 1.8.3), so with two accounts on one machine a work
-# session renders the PERSONAL organisation — seen 11-09-2026, the symptom the
-# issue was filed on. CSHIP_ACCOUNT (cship 1.8.2) moves the fact to the process
-# that already knows it, so this is one claim in two halves: the module renders
-# {label}, and whatever launches claude for an account supplies it.
+# work inside it. One claim in two halves: the module renders {label}, and
+# whatever launches claude for an account supplies it in CSHIP_ACCOUNT.
 [pref.session_account]
 value = "the statusline names which account's session this is"
-why = "Gold marks whose session this is — the rule starship's always-shown $username follows. Two accounts share one settings.json, one terminal and one statusline, and routing is by directory, so the account is the one session fact no other module carries. Sourced from whatever launches claude, because cship's own lookup is not merely absent here, it is wrong."
+why = "Gold marks whose session this is — the rule starship's always-shown $username follows. Two accounts share one settings.json, one terminal and one statusline, and routing is by directory, so the account is the one session fact no other module carries. Sourced from whatever launches claude, which already knows it: cship's own lookup reads the keychain, asks the network and prints the organisation's real name."
 
 [pref.session_account.targets.cship]
 target = "cship"
@@ -4437,6 +4797,14 @@ want_any = "alias fp='kitten choose-files'"
 [pref.word_motion]
 value = "platform-standard word boundaries at the prompt"
 why = "option+arrow stops at path segments and Ctrl+W kills one segment — zsh's default WORDCHARS glues whole paths into one word, the opposite of the native macOS motion the criteria name. kitty sends option+arrow as CSI 1;3D/C (its terminfo kLFT3/kRIT3), which zsh leaves unbound, so an empty WORDCHARS alone reaches only option+b/f and Ctrl+W; the bindings below carry option+arrow, text and live."
+
+# tmux's copy mode ends a word where the prompt does: tmux's own set plus `_`,
+# so the value ends `~_`. By its tail, since the reader leaves the set's
+# backtick escaped.
+[pref.word_motion.targets.tmux_copy]
+target = "tmux"
+key = "word-separators"
+want_contains = "~_"
 
 [pref.word_motion.targets.zshrc]
 key = "WORDCHARS"

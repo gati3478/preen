@@ -5,6 +5,36 @@ from it. A major release moves where or how a file lands, or drops a flag; a
 minor one adds a piece, a row, a flag or a check; a patch changes values,
 fixes and docs.
 
+## v3.7.0
+
+The statusline needs cship 2.1.0 or newer, and `prompt/install.sh` refuses an
+older one: a cship before that prints the new token count as `{used}k`.
+Upgrade cship by either route on the statusline page, then run the install
+line.
+
+`prompt/cship.toml` renders from the session alone. `stdin_only` replaces the
+once-a-day `ttl`, so the usage windows read no keychain and call no API. They
+show from a session's first reply, and an idle session shows them as of its
+own last one.
+
+The context part says how near compaction is. The bar is full at 92 %, where
+Claude Code compacts on its default 400K window, and its empty part is dim gray, so the used part stands
+out. The count after it is the tokens used alone, `181k`, where cship's
+default set it over the model's full window. After a session's first
+compaction a counter follows, gold from the third.
+
+The session cost turns gold at $20 and red at $50, from $2 and $5. To have
+the old ones back, set `warn_threshold` and `critical_threshold` under
+`[cship.cost]`.
+
+An account without a five-hour limit no longer shows `5h 0% → ?`: cship 2
+fixed it.
+
+`taste/preferences.toml` gains checks for the lines above:
+`statusline_session_only / cship`, `statusline_context`'s five,
+`statusline_cost`'s two, and five `gates` rows, `cship_context_bar` among
+them, for each module's own `disabled` switch.
+
 ## v3.6.0
 
 `prefix t` opens a window, in `terminal/tmux/tmux.conf`, as `c` does: `t`

@@ -68,11 +68,11 @@ as `JAVA_HOME` — kept in that file because those installers write
 one costs only what it does:
 
 - **zsh-syntax-highlighting** and **zsh-autosuggestions**, from Homebrew
-  (`$HOMEBREW_PREFIX/share`); the highlighter also from a clone at
-  `~/.zsh/zsh-syntax-highlighting`, the form a machine without root uses. The
-  zshrc looks nowhere else, so a Linux package's copy under `/usr/share` is
-  not read. Without them the line is not coloured as you type, and no
-  suggestion is drawn ahead of the cursor.
+  (`$HOMEBREW_PREFIX/share`) or from a Linux package that installs to
+  `/usr/share/<plugin>`, as Debian's do; the highlighter also from a clone
+  at `~/.zsh/zsh-syntax-highlighting`, the form a machine without root
+  uses. The zshrc looks nowhere else. Without them the line is not coloured
+  as you type, and no suggestion is drawn ahead of the cursor.
 - **starship**, for the prompt; without it the prompt stays the one your own
   lines set. Its config is the [statusline piece](../prompt/README.md)'s
   `starship.toml`, taken there.
@@ -92,13 +92,13 @@ The installer names each it did not find, and the release fzf and eza need.
 The plan, writing nothing:
 
 ```sh
-curl -fsSL https://raw.githubusercontent.com/gati3478/preen/v3.6.0/shell/install.sh | bash -s -- --dry-run
+curl -fsSL https://raw.githubusercontent.com/gati3478/preen/v3.7.0/shell/install.sh | bash -s -- --dry-run
 ```
 
 To install:
 
 ```sh
-curl -fsSL https://raw.githubusercontent.com/gati3478/preen/v3.6.0/shell/install.sh | bash
+curl -fsSL https://raw.githubusercontent.com/gati3478/preen/v3.7.0/shell/install.sh | bash
 ```
 
 Or from a clone, `./shell/install.sh`. It asks nothing. The plan for an

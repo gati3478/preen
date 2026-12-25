@@ -278,11 +278,17 @@ alias fp='kitten choose-files'   # keyboard file picker with previews
 # ── Zsh Plugins ──────────────────────────────────────────
 # Bind the suggestion widgets once, at the first prompt, instead of on
 # every precmd — safe because nothing creates a widget after z-sy-h, which
-# preen doctor asserts. Guarded so a fresh adopter without the formula gets a
-# silent no-op, not an error on every shell.
+# preen doctor asserts. Two candidates, first hit wins: the formula, then a
+# Linux package's directory. A fresh adopter with neither gets a silent
+# no-op, not an error on every shell.
 ZSH_AUTOSUGGEST_MANUAL_REBIND=1
-[ -f "${HOMEBREW_PREFIX:-/opt/homebrew}/share/zsh-autosuggestions/zsh-autosuggestions.zsh" ] && \
-  source "${HOMEBREW_PREFIX:-/opt/homebrew}/share/zsh-autosuggestions/zsh-autosuggestions.zsh"
+for _zsh_as_dir in "${HOMEBREW_PREFIX:-/opt/homebrew}/share/zsh-autosuggestions" /usr/share/zsh-autosuggestions; do
+  if [ -f "$_zsh_as_dir/zsh-autosuggestions.zsh" ]; then
+    source "$_zsh_as_dir/zsh-autosuggestions.zsh"
+    break
+  fi
+done
+unset _zsh_as_dir
 # zsh-syntax-highlighting, sourced last below: brackets colours by nesting
 # level with the cursor's match marked; pattern paints one shape red before
 # Enter. Every style is a named 4-bit colour, which preen doctor re-proves
@@ -303,9 +309,10 @@ fi
 # ── zsh-syntax-highlighting — MUST BE LAST ───────────────
 # Upstream: source after every `zle -N`, or a later widget stays unwrapped
 # on the fallback path. Nothing that creates a widget goes below.
-# Two candidates, first hit wins: the formula, then a clone — the form a
-# host without root has to use. A host with neither keeps its login shell.
-for _zsh_hl_dir in "${HOMEBREW_PREFIX:-/opt/homebrew}/share/zsh-syntax-highlighting" ~/.zsh/zsh-syntax-highlighting; do
+# Three candidates, first hit wins: the formula, then a clone — the form a
+# host without root has to use — then a Linux package's directory, last so
+# a pinned clone is never passed over. A host with none keeps its login shell.
+for _zsh_hl_dir in "${HOMEBREW_PREFIX:-/opt/homebrew}/share/zsh-syntax-highlighting" ~/.zsh/zsh-syntax-highlighting /usr/share/zsh-syntax-highlighting; do
   if [ -f "$_zsh_hl_dir/zsh-syntax-highlighting.zsh" ]; then
     source "$_zsh_hl_dir/zsh-syntax-highlighting.zsh"
     break
